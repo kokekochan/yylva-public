@@ -1,17 +1,27 @@
-# yylva_
+<p align="center">
+  <img src="docs/media/algiz.svg" width="72" height="72" alt="Yylva Algiz logo">
+</p>
 
-**Run a team of coding agents on Linux. See what needs a decision, inspect
-the exact Git changes and decide when they enter your checkout.**
+<h1 align="center">yylva_</h1>
 
-Yylva_ has a Rust daemon, a CLI, a full-screen terminal client and a Qt
-desktop. The clients share one record of runs, approvals and recovery.
-This private development branch uses protocol 10. The owner checks for
-real providers, paired devices and Hyprland are still open.
+<p align="center"><strong>A Linux workbench for coding agents and the people who review their work.</strong></p>
 
-[First ten minutes](docs/first-ten-minutes.md) · [Chat setup](docs/chat-profiles.md) · [Usage advice](docs/usage-advisor.md) · [Desktop keys](apps/desktop/README.md) · [Terminal keys](docs/terminal.md)
+<p align="center">
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#a-closer-look">Screenshots</a> ·
+  <a href="docs/development.md">Development</a> ·
+  <a href="docs/security/threat-model.md">Threat model</a>
+</p>
 
+<p align="center">
+  <img src="docs/media/inbox.png" width="960" alt="Yylva Qt Inbox showing a waiting review, active runs, and a summary of Git changes">
+</p>
 
-## Try one complete run
+The inbox puts decisions first. Open a run to see its plan and checks, inspect the exact Git diff, then decide when the change enters your checkout. The Qt desktop and terminal client use the same Rust daemon, so they share the run record and approval state.
+
+**Public source preview, protocol 10.** The offline walkthrough below needs no account or API key. Live provider sessions, paired devices, and Hyprland integration still need separate verification.
+
+## Quickstart
 
 Use a trusted checkout on Linux with rustup, a C compiler, Git, Bash, jq and util-linux.
 From the repository root, run these commands in a UTF-8 terminal.
@@ -27,29 +37,28 @@ how to review, apply and undo the result. A scripted worker uses a temporary
 project and a private daemon. Closing the dashboard discards the project.
 The demo needs no account, API key or running service.
 
-## Inspect the work
+## A closer look
 
-- **Inbox.** See waiting items first. Open a run to inspect its plan,
-  task graph, events and verification. The daemon records transitions
-  and runs approved work in isolated Git worktrees.
-- **Review.** Filter the tree on the right, jump to a numbered change
-  and leave a line comment. Review approval keeps the checkout unchanged.
-  Apply checks the reviewed tree and workspace. Undo checks the applied state.
-- **Chat.** Click **ᛉ** beside the name or press **Ctrl+N**. Home asks
-  “What repo are we working in today?” Choose a folder, stay in a
-  read-only Plan, or use **Plan together** in a project. Answer the
-  questions that matter to the run. Paste screenshots with **Ctrl+V**.
-- **Connections.** Check the provider and region in each picker.
-  Use an existing subscription or [set up a gateway](docs/chat-profiles.md).
-  Sharing a project's `AGENTS.md` is optional and requires a preview.
-- **Usage.** See available limits and reset times. Press **Alt+Y** for
-  [local advice](docs/usage-advisor.md) about retries and model choice.
-  Review the optional draft before sending it to an agent.
-- **Keyboard.** On the desktop, press **Ctrl+Shift+P** for commands.
-  Right-click the green Algiz or %
-  for a dedicated terminal. In an existing terminal, `yylva` opens the forest prompt and `yylva tui --dashboard`
-  opens Runs. Press **F1** in chat for commands.
+- **Inbox:** Triage runs that need your attention and review what changed before opening a run.
+- **Review:** Approval and application are separate. Applying checks the reviewed tree and workspace; undo checks the applied state.
+- **Terminal:** Start a fresh read-only plan, attach an image, or open the run dashboard without leaving the keyboard.
 
+<details>
+<summary>Qt review and the native terminal</summary>
+
+<p>
+  <img src="docs/media/review.png" width="960" alt="Yylva Qt Review showing numbered diff hunks, a changed-file tree, and controls for approval or requesting changes">
+</p>
+
+<p>
+  <img src="docs/media/terminal.png" width="840" alt="Yylva native terminal prompt in Foot showing the mint Algiz, a forest illustration, and a generated clipboard attachment">
+</p>
+
+</details>
+
+The screenshots show the actual Qt and Rust clients with synthetic test data; see [capture provenance and reproduction](docs/media/README.md).
+
+[Chat setup](docs/chat-profiles.md) · [Usage advice](docs/usage-advisor.md) · [Desktop keyboard shortcuts](apps/desktop/README.md) · [Terminal guide](docs/terminal.md)
 
 ## Connect a client
 
@@ -60,7 +69,7 @@ explains the limits of approval, tool confinement and crash recovery.
 
 The daemon supports OpenCode, [Codex goals](docs/codex-goals.md) and an
 optional native runtime. Availability and cost depend on the configured
-backend. The [owner kit](tools/verify-live/README.md) separates opt-in
+backend. The [live verification guide](tools/verify-live/README.md) separates opt-in
 live trials from offline checks.
 
 ## Rozenregen and Ratchet
