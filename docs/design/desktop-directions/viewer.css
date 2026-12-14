@@ -1,0 +1,86 @@
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  color: var(--ink);
+  background: #0a0c0d;
+  font: 13px var(--mono);
+  overflow: hidden;
+  color-scheme: dark;
+}
+#viewer, #notes, .stepper, #viewer nav, .switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#viewer, #notes {
+  padding: 12px 20px;
+  gap: 16px;
+  justify-content: space-between;
+  background: var(--bg);
+  border-bottom: 1px solid var(--edge);
+}
+#viewer b, #caption b { color: var(--green) }
+.intro b { font-size: 15px; margin-right: 4px }
+.hint { color: var(--dim); font-size: 11px; margin-top: 4px }
+.switch { gap: 0 }
+button {
+  font: 510 13px var(--mono);
+  border: 1px solid var(--edge);
+  color: var(--soft);
+  background: var(--panel);
+  cursor: pointer;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+.switch button + button { margin-left: -1px }
+.switch b { margin-right: 4px }
+button:hover { background: var(--raised); color: var(--ink) }
+button[aria-pressed="true"] { background: var(--wash); color: var(--green); border-color: var(--green); z-index: 1 }
+button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; position: relative; z-index: 2 }
+.stepper { gap: 8px }
+#count { font: 12px var(--mono) }
+#prev, #next { font-size: 16px; padding: 6px 12px }
+#flow { width: 136px; color: var(--green) }
+#stage { min-height: 0; flex: 1; overflow: auto; display: flex; padding: 16px }
+#canvas { flex: none; margin: auto; overflow: clip }
+#canvas .app { transform-origin: 0 0 }
+#notes { padding-block: 8px; border-top: 1px solid var(--edge); border-bottom: 0 }
+#caption { flex: 1; line-height: 1.5; font-size: 12px }
+#caption span { display: inline-block; margin-left: 8px; color: var(--dim) }
+#caption .description { border-left: 1px solid var(--edge); padding-left: 8px; color: var(--soft) }
+.sample { color: var(--dim); font-size: 12px }
+@media (max-width: 1280px) {
+  #viewer { padding: 8px 16px; gap: 8px }
+  .intro { display: none }
+}
+@media (max-width: 1030px) {
+  #viewer, #notes { padding: 8px; gap: 8px }
+  .switch button { padding-inline: 8px }
+  #viewer nav { gap: 8px }
+  #caption .description { display: none }
+  #stage { padding: 8px }
+}
+@media (max-width: 920px) {
+  #viewer { flex-wrap: wrap; justify-content: center }
+  #viewer nav { flex-basis: 100%; justify-content: center }
+  #viewer button, #zoom { padding: 6px 8px; font-size: 12px }
+}
+@media (max-width: 640px) {
+  #viewer, #notes { gap: 4px }
+  #viewer nav { flex-wrap: wrap; gap: 4px }
+  .switch:first-child { width: 100%; justify-content: center }
+  .switch button[data-direction] { flex: 1 }
+  #viewer button, #zoom { padding: 6px 5px }
+  #flow { width: 118px }
+  #caption span { display: none }
+  #caption { font-size: 11px }
+  .sample { display: none }
+  #caption::after { content: "Static · Sample data"; display: block; color: var(--dim) }
+}
+body.raw { display: block; width: max-content; height: max-content; background: var(--bg) }
+.raw #viewer, .raw #notes { display: none }
+.raw #stage { display: block; padding: 0; overflow: visible }
+.raw #canvas { margin: 0 }

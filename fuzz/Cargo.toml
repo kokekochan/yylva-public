@@ -1,0 +1,22 @@
+[package]
+name = "yylva-git-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+members = ["."]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+yylva-git = { path = "../crates/yylva-git", features = ["fuzzing"] }
+
+[[bin]]
+name = "git"
+path = "fuzz_targets/git.rs"
+test = false
+doc = false
+bench = false

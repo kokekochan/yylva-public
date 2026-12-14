@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# The owner prebuilds this exact checkout. No install or Cargo action on --run.
+set -euo pipefail
+umask 077
+ulimit -c 0
+cd -- "$(dirname -- "$0")/../.."
+if [[ ! -x target/debug/xtask ]]; then
+  echo 'Build the trusted checkout first with cargo build --locked --workspace --bins' >&2
+  exit 2
+fi
+exec /usr/bin/env -i PATH=/usr/bin:/bin LANG=C.UTF-8 \
+  "YYLVA_VERIFY_CONFIG=${YYLVA_VERIFY_CONFIG:-}" \
+  "$PWD/target/debug/xtask" verify-live "$@"

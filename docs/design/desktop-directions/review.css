@@ -1,0 +1,154 @@
+/* All three reviews keep the hunk, file counts and review/apply boundary. */
+.app .review, .app .diff, .app .file-list, .app .review-rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.app .review, .app .diff { flex: 1 }
+.app .review-head { padding: 16px 20px; border-bottom: 1px solid var(--line) }
+.app .review-head > .row { gap: 12px }
+.app .review-head h2 { margin-inline: 3px 0 }
+.app .review-sub { color: var(--dim); font-size: 12px; margin-top: 8px }
+.app .review-sub .glyph:last-of-type { color: var(--green) }
+.app .diff-body { display: flex; flex: 1; min-height: 0 }
+.app .diff { background: var(--bg) }
+.app .ts { font: 750 11px var(--mono); color: var(--green); letter-spacing: -.06em }
+.app .file-list {
+  width: 331px;
+  flex-shrink: 0;
+  padding: 20px 16px;
+  border-left: 1px solid var(--edge);
+  background: var(--panel);
+}
+.app .file-list .search { flex-shrink: 0; margin: 16px 0 12px; background: var(--bg) }
+.app .file-list .row > .glyph:last-child { color: var(--muted) }
+.app .file-tree { margin-inline: -6px }
+.app .tree-row {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  height: 32px;
+  color: var(--soft);
+  position: relative;
+  gap: 8px;
+  font-size: 13px;
+}
+.app .tree-row .glyph { color: var(--dim) }
+.app .tree-row .ts { width: 15px }
+.app .tree-row.level-1 { padding-left: 27px }
+.app .tree-row.level-2 { padding-left: 49px }
+.app .tree-row.level-1::before, .app .tree-row.level-2::before {
+  position: absolute;
+  content: "";
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  left: 15px;
+  background: var(--line);
+}
+.app .tree-row.level-2::before { width: 18px; border-inline: 1px solid var(--line); background: transparent }
+.app .tree-row.current-file { background: var(--wash); color: var(--green); font-weight: 550 }
+.app .modified { color: var(--soft); font: 500 11px var(--mono); border: 1px solid var(--edge); padding: 0 4px; border-color: #457951 }
+.app .review-proof { border-top: 1px solid var(--line); padding-top: 16px }
+.app .review-proof .evidence { border: 0; margin: 5px 0 0; padding: 0 }
+.app .proof-hash { color: var(--soft); font-size: 13px; height: 31px }
+.app .file-caption {
+  padding: 0 18px;
+  height: 45px;
+  flex-shrink: 0;
+  gap: 13px;
+  color: var(--soft);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.app .file-caption .mono { font-size: 13px; color: var(--ink) }
+.app .hunk-head {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--raised);
+  color: var(--dim);
+  font-size: 12px;
+}
+.app .line {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 46px 46px 36px minmax(0, 1fr);
+  height: 24px;
+  color: #d9e5dc;
+  font: 12px/1.3 var(--mono);
+}
+.app .line > span { text-align: right; padding-right: 8px; color: #8c9f91; user-select: none }
+.app .line > span:nth-child(2) { border-right: 1px solid var(--edge) }
+.app .line > span:nth-child(3) { text-align: center; padding: 0 }
+.app .line code { white-space: pre; font: 440 14px/1.45 var(--mono); letter-spacing: 0; font-variant-ligatures: none }
+.app .line.add { background: #153322 }
+.app .line.add > span { color: #69ee92 }
+.app .line.del {
+  background: #272d2a;
+  color: #bcc7be;
+}
+.app .line.del > span { color: #c2cfc6 }
+.app .line.del code { text-decoration: line-through; text-decoration-color: #85918a }
+.app .keyword { color: #7deaac }
+.app .fn { color: #cbecdb }
+.app .kind { color: #99e5cd }
+.app .string { color: #c2f19e }
+.app .proof-line {
+  border-block: 1px solid var(--line);
+  background: var(--panel);
+  height: 44px;
+  padding: 0 18px;
+  font-size: 13px;
+  gap: 12px;
+  color: var(--soft);
+}
+.app .proof-line .glyph { color: var(--green) }
+.app.option-c .proof-line { font-size: 12px; gap: 8px }
+.app .review-rail {
+  width: 238px;
+  padding: 21px 18px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  font-size: 13px;
+}
+.app .review-rail h3 { margin: 20px 0 12px; font-size: 17px }
+.app .review-rail .row { margin-bottom: 9px }
+.app .review-rail .eyebrow { border-top: 1px solid var(--line); margin: 13px 0 19px; padding-top: 23px }
+.app .rail-entry { display: flex; gap: 12px; margin-bottom: 23px }
+.app .rail-entry .glyph { margin-top: 2px; color: var(--green) }
+.app .rail-entry time { display: inline-block; margin-top: 5px }
+.app .owners { display: flex; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--line) }
+.app .owners .row {
+  background: var(--panel);
+  flex: 1;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--dim);
+}
+.app .owners b { color: var(--ink); font-size: 13px }
+.app .owners .active { border-color: #48835c; background: var(--wash) }
+.app.option-b .review .line { height: 22px }
+.app.option-b .review .file-list { padding-top: 17px }
+.app.narrow .review-head { padding: 16px 16px 0 }
+.app.narrow .review-head > .row:first-child { font-size: 12px; gap: 9px; height: 26px }
+.app.narrow .review-head .tabs { border: 0; margin-top: 4px }
+.app.narrow .selection { height: 47px; font-size: 13px; color: var(--soft) }
+.app.narrow .review .line { grid-template-columns: 26px 26px 22px minmax(0, 1fr); height: 23px; font-size: 11px }
+.app.narrow .review .line > span:not(:nth-child(3)) { padding-right: 4px }
+.app.narrow .review .line code { font-size: 12px }
+.app.narrow .file-caption { height: 42px; padding: 0 14px; gap: 10px }
+.app.narrow .file-caption .mono, .app.narrow .hunk-head code { font-size: 12px }
+.app.narrow .hunk-head { padding: 0 12px; font-size: 11px }
+.app .narrow-review-actions {
+  padding: 11px 14px 14px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+.app .narrow-review-actions > .row:first-child { font-size: 12px; color: var(--soft); margin-bottom: 10px }
+.app .narrow-review-actions .btn { flex: 1; height: 37px }

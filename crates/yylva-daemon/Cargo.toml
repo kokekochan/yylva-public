@@ -1,0 +1,41 @@
+[package]
+name = "yylva-daemon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Persistent daemon for yylva_"
+
+[[bin]]
+name = "yylva-d"
+path = "src/main.rs"
+
+[dependencies]
+yylva-core = { path = "../yylva-core", version = "0.1.0" }
+yylva-opencode = { path = "../yylva-opencode", version = "0.1.0" }
+yylva-git = { path = "../yylva-git", version = "0.1.0" }
+yylva-usage = { path = "../yylva-usage", version = "0.1.0" }
+yylva-runtime = { path = "../yylva-runtime", version = "0.1.0" }
+yylva-diagnostics = { path = "../yylva-diagnostics", version = "0.1.0" }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+axum.workspace = true
+rusqlite.workspace = true
+dirs.workspace = true
+uuid.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+subtle = "2"
+ring = "0.17"
+rustix = { version = "1", features = ["fs", "process"] }
+libc = "0.2"
+async-trait = "0.1"
+reqwest.workspace = true
+
+[dev-dependencies]
+yylva-client = { path = "../yylva-client", version = "0.1.0" }
+tempfile.workspace = true
+tower = { version = "0.5", features = ["util"] }

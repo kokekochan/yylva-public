@@ -1,0 +1,19 @@
+{
+  "schema_source": "https://opencode.ai/docs/openapi.json",
+  "audit_sha256": "df348b14f280f53bd28085ae4c6be777a45600aff7e968b468e6c04f54dfb476",
+  "scope": "Subset of the existing adapter. Support depends on a configured backend and profile permissions. This is not a generated schema inventory.",
+  "operations": [
+    { "id": "session.list", "classification": "supported", "route": "/v1/sessions" },
+    { "id": "session.create", "classification": "supported", "route": "/v1/sessions" },
+    { "id": "session.messages", "classification": "supported", "route": "/v1/sessions/{id}/messages" },
+    { "id": "session.continue", "classification": "supported", "route": "/v1/sessions/{id}/continue" },
+    { "id": "session.permission.reply", "classification": "supported", "route": "/v1/opencode/sessions/{id}/permission" },
+    { "id": "session.diff", "classification": "supported", "route": "/v1/opencode/sessions/{id}/diff" },
+    { "id": "session.interrupt", "classification": "supported", "route": "/v1/opencode/sessions/{id}/interrupt" },
+    { "id": "session.share", "classification": "gated", "reason": "External session sharing is disabled" },
+    { "id": "tools.list", "classification": "gated", "reason": "The adapter does not expose a generic tool list" },
+    { "id": "session.actions", "classification": "supported", "route": "/v1/sessions/{id}/action/{action}", "inventory": "protocol-v10.json#sessionActions" },
+    { "id": "opencode.operations", "classification": "supported", "route": "/v1/opencode/operations", "inventory": "protocol-v10.json#operations" },
+    { "id": "proxy.legacy", "classification": "removed", "reason": "Replaced in protocol 10 by closed session actions and OpenCode operations" }
+  ]
+}

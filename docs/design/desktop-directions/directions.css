@@ -1,0 +1,321 @@
+/* A · Inbox */
+.app .inbox-queue, .app .story {
+  flex: 1;
+  padding: 0 20px;
+  background: var(--panel);
+}
+.app .inbox-head { height: 64px; border-bottom: 1px solid var(--line) }
+.app .inbox-queue .group-name { margin-top: 4px }
+.app .queue-row, .app .run-short {
+  display: flex;
+  align-items: center;
+  height: 68px;
+  border-top: 1px solid var(--line);
+  border-left: 2px solid transparent;
+  gap: 12px;
+  padding: 0 12px;
+}
+.app .queue-row.chosen, .app .run-short.chosen {
+  background: var(--wash);
+  border-top-color: transparent;
+  border-left-color: var(--green);
+}
+.app .queue-row.chosen + .queue-row, .app .run-short.chosen + .run-short { border-top-color: transparent }
+.app .queue-main { flex-shrink: 0 }
+.app .queue-main .row { font-size: 12px; color: var(--dim); margin-top: 4px }
+.app .queue-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--soft) }
+.app .queue-label.state-0, .app .queue-label.state-1 .glyph { color: var(--green) }
+.app .queue-label.state-2 { color: var(--dim) }
+.app .queue-row time { width: 28px; text-align: right }
+.app .detail-panel {
+  display: flex;
+  flex-direction: column;
+  width: 392px;
+  padding: 20px;
+  border-left: 1px solid var(--edge);
+}
+.app .detail-panel > .row { color: var(--dim); gap: 12px }
+.app .detail-panel h2 { font-size: 19px; text-wrap: balance; margin-top: 12px }
+.app .detail-panel .run-by { gap: 8px; margin-top: 8px; font-size: 12px }
+.app.page-home .detail-panel .steps { margin: 24px 0 20px }
+.app.page-home .detail-panel .facts, .app.page-home .detail-panel .evidence { margin-top: 16px; padding-top: 12px }
+.app .detail-panel p { color: var(--soft); line-height: 1.6 }
+.app .steps {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  width: 100%;
+  margin: 28px 0 24px;
+}
+.app .steps::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  height: 1px;
+  background: #398151;
+  left: 9%;
+  right: 9%;
+}
+.app .steps > div {
+  z-index: 1;
+  text-align: center;
+  width: 52px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.app .steps > div:last-child { color: var(--green) }
+.app .steps span {
+  margin: 0 auto 8px;
+  background: var(--wash);
+  color: var(--green);
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+}
+.app .steps > div:last-child span { background: var(--bg) }
+.app .facts, .app .evidence {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.app .facts > .row, .app .people > .row, .app .evidence > .row { height: 32px; gap: 12px; color: var(--soft) }
+.app .facts .glyph { color: var(--dim) }
+.app .facts .mono { color: var(--ink) }
+.app .evidence .glyph { color: var(--green) }
+.app .detail-panel .eyebrow { margin-top: 24px; margin-bottom: 8px }
+.app .detail-panel .panel-actions { display: grid; gap: 8px }
+.app .panel-actions .btn { height: 36px }
+.app.page-run .facts { margin-top: 0 }
+.app .story { padding-block: 20px; display: flex; flex-direction: column }
+.app .crumbs { font-size: 13px; color: var(--dim) }
+.app .story h1 { margin: 12px 0 8px }
+.app .timeline { padding-top: 20px }
+.app .event { display: flex; gap: 12px; position: relative; padding-bottom: 16px }
+.app .event:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  bottom: 0;
+  left: 13px;
+  width: 1px;
+  background: var(--edge);
+}
+.app .event-icon {
+  width: 27px;
+  height: 27px;
+  z-index: 1;
+  color: var(--soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  display: grid;
+  place-items: center;
+}
+.app .event-body { flex: 1; padding-top: 4px }
+.app .event-body p, .app .event-body > .inline, .app .event-body > .mono {
+  color: var(--dim);
+  font-size: 13px;
+  margin-top: 4px;
+}
+.app .event:last-child .event-icon { color: var(--green); background: var(--wash); border-color: #326f48 }
+.app .event:last-child h4 { color: var(--green) }
+.app .contributions {
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  margin-top: 8px;
+  padding: 0 12px;
+}
+.app .contributions .row { height: 36px; font-size: 12px; gap: 12px; color: var(--dim) }
+.app .contributions .row + .row { border-top: 1px solid var(--line) }
+.app .contributions .row > b { font-weight: 510; color: var(--soft); width: 56px; font-size: 13px }
+.app .contributions .delta { width: 60px; justify-content: flex-end }
+.app .narrow-actions { justify-content: space-between }
+.app .narrow-actions .btn { height: 40px; flex-grow: 1 }
+.app.narrow .inbox-queue { padding: 0 16px }
+.app.narrow .queue-row { height: 72px; gap: 8px; padding: 0 8px }
+.app.narrow .inbox-queue .group-name { margin-top: 2px }
+.app.narrow .queue-main h4 { font-size: 13px }
+.app.narrow .queue-row time { width: 24px }
+.app.narrow .story { padding: 16px }
+.app.narrow .event { padding-bottom: 20px }
+
+/* B · Board */
+.app .board, .app .board-run {
+  flex: 1;
+  padding: 0 24px 20px;
+  display: flex;
+  flex-direction: column;
+}
+.app .board-title { height: 68px; border-bottom: 1px solid var(--line); gap: 12px }
+.app .lanes { display: flex; gap: 16px; flex: 1 }
+.app .lane { flex: 1 }
+.app .lane .group-name { height: 56px; padding-inline: 4px; font-size: 15px }
+.app .board-card {
+  padding: 16px;
+  margin-bottom: 12px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+}
+.app .board-card.chosen { border-color: var(--green); background: var(--wash) }
+.app .board-card .card-meta { color: var(--soft); font-size: 12px }
+.app .card-meta .mono, .app .card-branch { color: var(--dim) }
+.app .board-card h3 { margin: 12px 0 8px }
+.app .board-card .card-tail { color: var(--soft); font-size: 13px; margin-top: 16px; font-weight: 480 }
+.app .column-0 .card-tail, .app .column-1 .card-tail .glyph { color: var(--green) }
+.app .board-card.column-2 { background: var(--bg); border-color: var(--line) }
+.app .column-2 h3 { color: var(--soft) }
+.app .column-2 .card-tail { color: var(--dim) }
+.app .bar { background: var(--edge); height: 3px; margin-top: 16px }
+.app .bar i { height: 100%; display: block; background: var(--green) }
+.app .column-1 .card-tail { margin-top: 12px }
+.app .mini-graph {
+  justify-content: center;
+  color: #63bb80;
+  padding-block: 12px;
+  border-block: 1px solid #335642;
+  margin-top: 16px;
+  gap: 0;
+}
+.app .mini-graph > span {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #38674a;
+  display: grid;
+  place-items: center;
+  color: var(--green);
+}
+.app .mini-graph > div { display: grid; gap: 5px; margin-inline: 6px }
+.app .mini-graph > i { width: 32px; height: 1px; background: currentColor }
+.app .mini-graph > .pending { border-color: var(--green) }
+.app .board-run { padding-block: 20px 0 }
+.app .board-run-title { margin: 12px 0 4px }
+.app .board-run .tabs { gap: 24px }
+.app .board-run .map {
+  display: grid;
+  grid-template-columns: 180px 224px 180px 180px 180px;
+  padding: 0 28px;
+  height: 332px;
+  margin-top: 24px;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  position: relative;
+}
+.app .wires { position: absolute; inset: 0; color: #63bb80 }
+.app .node {
+  position: relative;
+  border: 1px solid var(--edge);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  height: 80px;
+  background: var(--bg);
+}
+.app .node b { font-size: 14px }
+.app .node > span { color: var(--dim); font-size: 12px }
+.app .node .row .glyph:last-child { color: var(--green) }
+.app .nodes { display: grid; gap: 20px }
+.app .node.selected { background: var(--wash); border-color: var(--green) }
+.app .node.pending { border-style: dashed; border-color: #559f6b }
+.app .node.pending b { color: var(--green) }
+.app .task-details {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  background: var(--panel);
+  padding: 24px 0;
+  border: 1px solid var(--edge);
+  margin-top: 24px;
+}
+.app .task-details > div { padding-inline: 24px }
+.app .task-details > div + div { border-left: 1px solid var(--edge) }
+.app .task-details p { color: var(--soft); margin-top: 12px; line-height: 1.6 }
+.app .task-details .row { height: 32px; color: var(--soft) }
+.app .task-details .row:first-child { height: 28px; margin-bottom: 12px; color: var(--ink); font-size: 14px }
+.app .task-details code { color: var(--dim) }
+.app.narrow .board, .app.narrow .board-run { padding: 0 16px 16px }
+.app.narrow .board-title { border: 0; height: 60px }
+.app.narrow .board .tabs { justify-content: space-between; margin-bottom: 16px }
+.app.narrow .board-run { padding-top: 16px }
+.app .vertical-map { padding: 12px 8px 0 }
+.app .vertical-map > .row { height: 36px; font-weight: 530; gap: 12px }
+.app .vertical-map .trunk {
+  border-left: 1px solid #3c7d54;
+  margin-left: 8px;
+  padding: 4px 0 4px 21px;
+  display: grid;
+  gap: 8px;
+}
+.app .vertical-map .node::before { content: ""; position: absolute; left: -22px; width: 21px; height: 1px; background: #3c7d54 }
+.app .vertical-map .node { height: 60px; gap: 4px; padding: 0 12px }
+.app .vertical-map .node > span { margin-left: 25px; font-size: 12px }
+.app.narrow .task-details { display: block; padding: 12px 0; margin-top: 8px }
+.app.narrow .task-details > div { padding: 0 16px }
+.app.narrow .task-details p { margin-top: 4px; line-height: 1.45 }
+.app.narrow .board-run > .btn { height: 40px }
+
+/* C · Cockpit */
+.app .runs-pane {
+  width: 348px;
+  padding: 0 8px;
+  border-right: 1px solid var(--edge);
+}
+.app .run-count { padding: 16px 8px; color: var(--dim) }
+.app .run-count h3 { color: var(--ink) }
+.app .runs-pane .search { margin: 0 8px 12px }
+.app .run-short {
+  height: 84px;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 8px;
+}
+.app .run-short > div { flex: 1 }
+.app .run-short h4 { font-size: 13px; margin: 5px 0; font-weight: 540 }
+.app .run-short .row { font-size: 12px; line-height: 1.32; color: var(--dim) }
+.app .run-short .phase-0, .app .run-short .phase-1 .glyph { color: var(--green) }
+.app .feed, .app .focus-run { flex: 1; padding: 20px; display: flex; flex-direction: column; background: var(--panel) }
+.app .feed-title { font-size: 12px; gap: 16px }
+.app .feed .tabs { margin-top: 8px; margin-bottom: 4px }
+.app .update { padding: 11px 8px; border-bottom: 1px solid var(--line); color: var(--dim); font-size: 12px }
+.app .update h4 { margin: 6px 0 3px; color: var(--ink); font-size: 14px }
+.app .update p { font-size: 13px; line-height: 1.35 }
+.app .update:last-child { border: 0 }
+.app .update.picked { background: var(--wash); border-left: 2px solid var(--green); border-bottom: 0 }
+.app .update.picked h4 { color: var(--green) }
+.app .update.picked .row:last-child { color: var(--soft) }
+.app .focus-run h2, .app .patch-head h2 { margin: 12px 0 8px }
+.app .focus-run .timeline { padding-top: 20px }
+.app .dense .event { padding-bottom: 20px }
+.app .dense .event-body p, .app .dense .event-body code { font-size: 12px }
+.app .patch-pane {
+  width: 464px;
+  background: var(--bg);
+  border-left: 1px solid var(--edge);
+  display: flex;
+  flex-direction: column;
+}
+.app .patch-head { background: var(--panel); padding: 20px 16px 0 }
+.app .patch-head > .row { gap: 12px; color: var(--dim) }
+.app .patch-head h3 { color: var(--ink) }
+.app .patch-head .tabs { margin-top: 8px }
+.app .patch-pane .line { height: 22px; grid-template-columns: 32px 32px 28px minmax(0, 1fr) }
+.app .patch-pane .line code { font-size: 13px }
+.app .patch-pane .line > span { font-size: 11px; padding-right: 4px }
+.app .patch-tail { background: var(--panel); padding: 16px; border-top: 1px solid var(--line) }
+.app .patch-tail .mono { color: var(--soft) }
+.app .artifact { padding: 8px 16px; border-bottom: 1px solid var(--line) }
+.app .artifact .row { color: var(--soft); gap: 12px; height: 44px }
+.app .artifact .row + .row { border-top: 1px solid var(--line) }
+.app .artifact b { font-weight: 500 }
+.app .artifact .glyph { color: var(--green) }
+.app .slim-cockpit { flex: 1; display: flex; flex-direction: column; padding-inline: 16px }
+.app .slim-cockpit > .tabs { justify-content: space-between; padding: 2px 4px 0 }
+.app.narrow .runs-pane { width: auto; padding: 0; border: 0; background: transparent }
+.app.narrow .run-short { height: 84px; padding: 8px }
+.app.narrow .run-short h4 { font-size: 14px }
+.app.narrow .run-short code { color: var(--dim) }
+.app.narrow .focus-run { padding: 20px 4px; background: var(--bg) }
+.app.narrow .focus-run h2 { font-size: 19px; border-bottom: 1px solid var(--line); padding-bottom: 16px }
+.app.narrow .focus-run .event { padding-bottom: 24px }

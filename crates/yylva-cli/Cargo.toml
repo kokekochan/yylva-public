@@ -1,0 +1,28 @@
+[package]
+name = "yylva-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Command-line client for yylva_"
+
+[[bin]]
+name = "yylva"
+path = "src/main.rs"
+
+[dependencies]
+yylva-core = { path = "../yylva-core", version = "0.1.0" }
+yylva-client = { path = "../yylva-client", version = "0.1.0" }
+yylva-diagnostics = { path = "../yylva-diagnostics", version = "0.1.0" }
+yylva-usage = { path = "../yylva-usage", version = "0.1.0" }
+serde.workspace = true
+serde_json.workspace = true
+reqwest.workspace = true
+dirs.workspace = true
+uuid.workspace = true
+clap.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

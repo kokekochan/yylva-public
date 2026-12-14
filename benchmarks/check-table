@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Require the published table to match every metric in the raw reports.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+check_table() {
+  local section=$1 report=$2
+  jq -er -f benchmarks/summary.jq "$report" > "$scratch/actual"
+  sed -n "/^<!-- $section-table -->$/,/^<!-- end-$section-table -->$/p" PERFORMANCE.md |
+    sed '1d;$d' > "$scratch/documented"
+  diff -u "$scratch/documented" "$scratch/actual"
+}
+
+check_table release benchmarks/results/2026-12-14-linux.json
+check_table history benchmarks/results/2026-12-14-long-history.json

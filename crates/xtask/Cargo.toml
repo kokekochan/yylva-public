@@ -1,0 +1,29 @@
+[package]
+name = "xtask"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Development task runner for yylva_"
+
+[dependencies]
+clap.workspace = true
+reqwest.workspace = true
+rustix = { version = "1", features = ["fs", "process"] }
+serde.workspace = true
+serde_json.workspace = true
+signal-hook = "0.3"
+tempfile.workspace = true
+uuid.workspace = true
+yylva-client = { path = "../yylva-client", version = "0.1.0" }
+yylva-core = { path = "../yylva-core", version = "0.1.0" }
+yylva-opencode = { path = "../yylva-opencode", version = "0.1.0" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+landlock = "0.4.8"
+
+[dev-dependencies]
+axum.workspace = true
+tokio.workspace = true

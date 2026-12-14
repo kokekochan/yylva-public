@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo 'Usage: yylva-live [--window|--detach] DEVICE {terminal [NAME]|chat [NAME]|join NAME|list}'
+  echo 'DEVICE: local, a Tailscale host, or an alias in ~/.local/state/yylva-live/devices'
+}
+die() { echo "yylva-live: $*" >&2; exit 2; }
+
+mode=attach
+case ${1-} in
+  -h|--help) usage; exit 0 ;;
+  --window) exec xdg-terminal-exec -- "$(realpath "$0")" "${@:2}" ;;
+  --detach) mode=detach; shift ;;
+esac
+(( $# >= 2 && $# <= 3 )) || { usage >&2; exit 2; }
+device=$1 action=$2 name=${3-}
+case $action in
+  terminal|chat) name=${name:-$action-$(date +%s)-$RANDOM} ;;
+  join) [[ -n $name && $mode == attach ]] || die 'join requires a name and an interactive terminal' ;;
+  list) (( $# == 2 )) || die 'list takes no name'; mode=list ;;
+  *) die 'expected terminal, chat, join or list' ;;
+esac
+[[ $action == list || $name =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}$ ]] || die 'invalid session name'
+host=$device
+devices=${XDG_STATE_HOME:-$HOME/.local/state}/yylva-live/devices
+if [[ -f $devices ]]; then
+  while read -r alias target; do
+    if [[ $alias == "$device" ]]; then host=$target; break; fi
+  done < "$devices"
+fi
+[[ $host =~ ^([a-zA-Z0-9_][a-zA-Z0-9_-]*@)?[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]] || die 'invalid device'
+
+# Ship the same fixed launcher over SSH; the target need not have this script.
+launch() {
+  set -euo pipefail
+  local action=$1 mode=$2 name=$3
+  unset TMUX OPENCODE_SESSION_ID
+  export PATH="$PATH:$HOME/.local/bin:$HOME/.opencode/bin"
+  command -v tmux >/dev/null || { echo "tmux is required on the target" >&2; exit 1; }
+  local -a mux=(tmux -L yylva-live -f /dev/null)
+  if [[ $action == list ]]; then
+    exec "${mux[@]}" list-sessions -F '#{session_name}  clients=#{session_attached}'
+  fi
+  if [[ $action != join ]]; then
+    cd "$HOME/Projects/yylva_"
+    local -a new=(new-session -d -s "$name" -c "$PWD")
+    if [[ $action == chat ]]; then
+      command -v opencode >/dev/null || { echo "OpenCode is required on the target" >&2; exit 1; }
+      new+=(opencode)
+    fi
+    "${mux[@]}" "${new[@]}"
+    echo "Started $name on $(hostname)"
+  fi
+  if [[ $mode == attach ]]; then
+    exec "${mux[@]}" attach-session -t "=$name"
+  fi
+}
+
+if [[ $host == local ]]; then
+  launch "$action" "$mode" "$name"
+else
+  # Only validated enum values and session names enter the remote command.
+  body="$(declare -f launch); launch $action $mode '$name'"
+  tty=-T
+  [[ $mode != attach ]] || tty=-t
+  exec tailscale ssh "$host" "$tty" "bash -c '${body//\'/\'\\\'\'}'"
+fi

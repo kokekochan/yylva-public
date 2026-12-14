@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Print one JSON report on stdout. Build/test logs stay on stderr.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")/.."
+test_name=performance::measure_release
+if [[ $# == 1 && ${1-} == --long-history ]]; then
+  test_name=performance::measure_long_history
+elif [[ $# != 0 ]]; then
+  echo "usage: tools/benchmark [--long-history] > report.json" >&2
+  exit 64
+fi
+[[ $(uname -s) == Linux ]] || { echo "Linux /proc is required" >&2; exit 1; }
+command -v jq >/dev/null || { echo "jq is required" >&2; exit 1; }
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+commit=$(git rev-parse HEAD)
+dirty=false
+if [[ -n $(git status --porcelain -- Cargo.toml Cargo.lock crates tools/benchmark) ]]; then
+  dirty=true
+fi
+
+cargo build --offline --locked --release -p yylva-daemon -p yylva-cli --bins >&2
+status=0
+YYLVA_BENCHMARK_REPORT="$scratch/report.json" \
+  cargo test --offline --locked --release -p yylva-daemon --lib \
+    "$test_name" -- --exact --ignored --nocapture >&2 || status=$?
+[[ -s $scratch/report.json ]] || { echo "No benchmark report produced" >&2; exit 1; }
+
+optional_limit() {
+  if [[ -r $1 ]]; then cat "$1"; else echo "unavailable"; fi
+}
+
+jq --arg commit "$commit" --argjson dirty "$dirty" \
+  --arg utc "$(date -u +%FT%TZ)" \
+  --arg os "$(sed -n 's/^PRETTY_NAME="\(.*\)"$/\1/p' /etc/os-release)" \
+  --arg kernel "$(uname -srm)" \
+  --arg cpu "$(awk -F ': ' '/^(model name|Hardware)[[:space:]]*:/ { print $2; exit }' /proc/cpuinfo)" \
+  --argjson processors "$(nproc)" \
+  --argjson memory "$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)" \
+  --arg cpu_limit "$(optional_limit /sys/fs/cgroup/cpu.max)" \
+  --arg memory_limit "$(optional_limit /sys/fs/cgroup/memory.max)" \
+  --arg rustc "$(rustc -V)" --arg cargo "$(cargo -V)" \
+  '. + { commit:$commit, dirty_sources:$dirty, utc:$utc, profile:"release",
+         environment:{os:$os,kernel:$kernel,cpu:$cpu,logical_processors:$processors,
+                      host_memory_kib:$memory,cgroup_cpu_max:$cpu_limit,
+                      cgroup_memory_max_bytes:$memory_limit,rustc:$rustc,cargo:$cargo} }' \
+  "$scratch/report.json"
+exit "$status"

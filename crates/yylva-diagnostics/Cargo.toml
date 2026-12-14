@@ -1,0 +1,19 @@
+[package]
+name = "yylva-diagnostics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Redacted diagnostics for yylva_"
+
+[dependencies]
+yylva-core = { path = "../yylva-core", version = "0.1.0" }
+serde.workspace = true
+serde_json.workspace = true
+dirs.workspace = true
+regex = "1"
+
+[dev-dependencies]
+tempfile.workspace = true

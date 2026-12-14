@@ -1,0 +1,41 @@
+{
+  "protocol": 8,
+  "runtime": {
+    "pid": 4242,
+    "port": 4321,
+    "token": "0000000000000000000000000000000000000000000000000000000000000000",
+    "protocol": 8
+  },
+  "health": {
+    "product": "yylva_",
+    "version": "0.1.0",
+    "protocol": 8,
+    "status": "ok",
+    "database": "ok",
+    "backend": "none",
+    "pid": 4242
+  },
+  "manager_list": {
+    "active": [
+      {
+        "id": "run-alpha",
+        "mode": "team",
+        "workspace": "/workspace/alpha",
+        "status": "planning",
+        "revision": 1,
+        "generation": 1,
+        "goal": "Check docs",
+        "updated_at": 1700000000
+      }
+    ],
+    "completed": [],
+    "inbox_count": 1
+  },
+  "manager_steer": {
+    "ok": true,
+    "run_id": "run-alpha",
+    "generation": 1,
+    "message": "Check docs first",
+    "detail": "steering queued for next safe turn"
+  }
+}

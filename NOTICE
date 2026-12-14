@@ -1,0 +1,8 @@
+yylva_
+Copyright 2026 yylva contributors
+
+This product includes software developed by the yylva contributors.
+
+Legacy QML and Agents code was extracted from the author's personal Omarchy
+configuration. The Agents implementation derives from Omarchy's MIT-licensed
+agent usage plugin; see THIRD_PARTY_NOTICES.md.

@@ -1,0 +1,298 @@
+{
+  "protocol": 4,
+  "runtime": {
+    "pid": 4242,
+    "port": 4321,
+    "token": "0000000000000000000000000000000000000000000000000000000000000000",
+    "protocol": 4
+  },
+  "health": {
+    "product": "yylva_",
+    "version": "0.1.0",
+    "protocol": 4,
+    "status": "ok",
+    "database": "ok",
+    "backend": "opencode",
+    "pid": 4242
+  },
+  "plan_request": {
+    "goal": "Add a health endpoint",
+    "workspace": "/workspace/example"
+  },
+  "plan_response": {
+    "run_id": "run-test",
+    "session_id": "ses-test",
+    "status": "planning"
+  },
+  "session": {
+    "id": "ses-test",
+    "title": "Example session",
+    "workspace": "/workspace/example",
+    "agent": "build",
+    "model": "anthropic/claude-sonnet-4",
+    "parent_id": null,
+    "device_id": "local",
+    "created_at": 1,
+    "updated_at": 2,
+    "status": "idle"
+  },
+  "session_list": {
+    "sessions": [
+      {
+        "id": "ses-test",
+        "title": "Example session",
+        "workspace": "/workspace/example",
+        "agent": "build",
+        "model": "anthropic/claude-sonnet-4",
+        "parent_id": null,
+        "device_id": "local",
+        "created_at": 1,
+        "updated_at": 2,
+        "status": "idle"
+      }
+    ],
+    "cursor": null,
+    "revision": 7
+  },
+  "session_message": {
+    "id": "msg-test",
+    "session_id": "ses-test",
+    "role": "assistant",
+    "text": "Hello",
+    "parts": [],
+    "created_at": 3
+  },
+  "session_messages": {
+    "messages": [
+      {
+        "id": "msg-test",
+        "session_id": "ses-test",
+        "role": "assistant",
+        "text": "Hello",
+        "parts": [],
+        "created_at": 3
+      }
+    ],
+    "cursor": null,
+    "revision": 8
+  },
+  "create_session_request": {
+    "workspace": "/workspace/example",
+    "title": "Example session",
+    "request_id": "req-create",
+    "permissions": [
+      {
+        "action": "read",
+        "resource": "*",
+        "effect": "allow"
+      }
+    ]
+  },
+  "create_session_response": {
+    "session_id": "ses-test",
+    "status": "created"
+  },
+  "continue_request": {
+    "session_id": "ses-test",
+    "text": "Continue",
+    "files": [],
+    "request_id": "req-continue"
+  },
+  "continue_response": {
+    "session_id": "ses-test",
+    "message_id": "msg-test",
+    "status": "queued"
+  },
+  "ui_state": {
+    "revision": 9,
+    "state": {
+      "openTabs": [
+        "ses-test"
+      ],
+      "lastSession": "ses-test"
+    }
+  },
+  "ui_state_update": {
+    "revision": 9,
+    "state": {
+      "openTabs": [
+        "ses-test"
+      ]
+    },
+    "request_id": "req-state"
+  },
+  "draft": {
+    "session_id": "ses-test",
+    "text": "Draft",
+    "files": [],
+    "updated_at": 4
+  },
+  "device": {
+    "id": "local",
+    "kind": "opencode",
+    "name": "This device",
+    "local": true,
+    "online": true
+  },
+  "device_list": {
+    "devices": [
+      {
+        "id": "local",
+        "kind": "opencode",
+        "name": "This device",
+        "local": true,
+        "online": true
+      }
+    ]
+  },
+  "run": {
+    "id": "run-test",
+    "goal": "Ship roadmap",
+    "mode": "team",
+    "status": "planning",
+    "phase": "scope",
+    "revision": 1,
+    "generation": 0,
+    "workspace": "/workspace/example",
+    "repository_root": "/workspace/example",
+    "base_head": "abc",
+    "base_tree": "def",
+    "dirty_snapshot": "",
+    "roles": {
+      "orchestrator": "",
+      "executor": "",
+      "verifier": "",
+      "workers": []
+    },
+    "budget": 0,
+    "concurrency": 2,
+    "max_attempts": 2,
+    "plan": null,
+    "tasks": [],
+    "sessions": [],
+    "approved_revision": null,
+    "result": "",
+    "error": "",
+    "created_at": 1,
+    "updated_at": 1
+  },
+  "task_graph": [
+    {
+      "id": "a",
+      "title": "A",
+      "description": "",
+      "depends": [],
+      "files": [
+        "a.rs"
+      ],
+      "acceptance": [],
+      "role": "executor"
+    },
+    {
+      "id": "b",
+      "title": "B",
+      "description": "",
+      "depends": [
+        "a"
+      ],
+      "files": [
+        "b.rs"
+      ],
+      "acceptance": [],
+      "role": "executor"
+    }
+  ],
+  "attention_item": {
+    "id": "att-1",
+    "kind": "approval",
+    "title": "Approve",
+    "body": "",
+    "run_id": "run-test",
+    "task_id": "",
+    "status": "open",
+    "snoozed_until": 0,
+    "created_at": 1,
+    "resolved_at": 0
+  },
+  "usage_snapshot": {
+    "source": "native",
+    "provider_id": "anthropic",
+    "account_id": "",
+    "plan": "pro",
+    "limits": [],
+    "balance": null,
+    "spend": null,
+    "tokens": {},
+    "metadata": {},
+    "collected_at": 1,
+    "stale": false
+  },
+  "rpc_request": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "system.capabilities",
+    "params": {}
+  },
+  "rpc_response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "capabilities": []
+    }
+  },
+  "event": {
+    "sequence": 1,
+    "kind": "run.updated",
+    "data": {},
+    "at": 1
+  },
+  "automation_request": {
+    "request_id": "req-auto-1",
+    "action": "runs.create",
+    "payload": {
+      "goal": "Ship roadmap",
+      "mode": "plan",
+      "workspace": "/workspace/example"
+    }
+  },
+  "automation_response": {
+    "request_id": "req-auto-1",
+    "status": "ok",
+    "result": {
+      "run_id": "run-test",
+      "status": "planning"
+    }
+  },
+  "review": {
+    "id": "rev-test",
+    "run_id": "run-test",
+    "tree_hash": "tree-abc",
+    "status": "open",
+    "title": "Review: Ship roadmap",
+    "summary": "1 changed file",
+    "comments": [],
+    "created_at": 1,
+    "updated_at": 1
+  },
+  "review_diff": {
+    "tree_hash": "tree-abc",
+    "files": [
+      {
+        "path": "a.txt",
+        "old_path": null,
+        "status": "M",
+        "additions": 1,
+        "deletions": 1,
+        "patch": "diff --git a/a.txt b/a.txt\n"
+      }
+    ]
+  },
+  "usage_refresh": {
+    "snapshots": [],
+    "aggregate": {
+      "providers": []
+    },
+    "errors": [],
+    "collected_at": 1
+  }
+}

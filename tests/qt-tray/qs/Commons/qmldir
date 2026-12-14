@@ -1,0 +1,5 @@
+module qs.Commons
+Translations 1.0 Translations.qml
+singleton Color 1.0 Color.qml
+singleton Style 1.0 Style.qml
+singleton Border 1.0 Border.qml

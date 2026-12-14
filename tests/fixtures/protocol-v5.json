@@ -1,0 +1,132 @@
+{
+  "protocol": 5,
+  "runtime": {
+    "pid": 4242,
+    "port": 4321,
+    "token": "0000000000000000000000000000000000000000000000000000000000000000",
+    "protocol": 5
+  },
+  "health": {
+    "product": "yylva_",
+    "version": "0.1.0",
+    "protocol": 5,
+    "status": "ok",
+    "database": "ok",
+    "backend": "opencode",
+    "pid": 4242
+  },
+  "git_status": {
+    "root": "/workspace/alpha",
+    "branch": "feat/demo",
+    "default_branch": "main",
+    "head": "1111111111111111111111111111111111111111",
+    "index_hash": "2222222222222222222222222222222222222222",
+    "dirty": true,
+    "ahead": 1,
+    "behind": 0,
+    "entries": [
+      {
+        "path": "src/main.ts",
+        "index_status": " ",
+        "worktree_status": "M",
+        "staged": false,
+        "unstaged": true,
+        "untracked": false,
+        "conflicted": false
+      }
+    ]
+  },
+  "git_diff": {
+    "root": "/workspace/alpha",
+    "mode": "working",
+    "branch": "feat/demo",
+    "head": "1111111111111111111111111111111111111111",
+    "diff": {
+      "tree_hash": "3333333333333333333333333333333333333333",
+      "files": [
+        {
+          "path": "src/main.ts",
+          "old_path": null,
+          "status": "M",
+          "additions": 1,
+          "deletions": 1,
+          "is_binary": false,
+          "patch": "diff --git a/src/main.ts b/src/main.ts\n--- a/src/main.ts\n+++ b/src/main.ts\n@@ -1,1 +1,1 @@\n-const x = 1;\n+const x = 2;\n",
+          "rows": [
+            {
+              "kind": "deletion",
+              "old_line": 1,
+              "text": "const x = 1;",
+              "spans": [
+                { "start": 0, "end": 5, "kind": "keyword" }
+              ]
+            },
+            {
+              "kind": "addition",
+              "new_line": 1,
+              "text": "const x = 2;",
+              "spans": [
+                { "start": 0, "end": 5, "kind": "keyword" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "git_branches": {
+    "root": "/workspace/alpha",
+    "current": "feat/demo",
+    "default_branch": "main",
+    "branches": [
+      {
+        "name": "main",
+        "current": false,
+        "upstream": "origin/main",
+        "is_default": true
+      },
+      {
+        "name": "feat/demo",
+        "current": true,
+        "upstream": "origin/feat/demo",
+        "is_default": false
+      }
+    ]
+  },
+  "git_worktrees": {
+    "root": "/workspace/alpha",
+    "worktrees": [
+      {
+        "path": "/workspace/alpha",
+        "branch": "feat/demo",
+        "head": "1111111111111111111111111111111111111111",
+        "main": true,
+        "worker": false
+      }
+    ]
+  },
+  "git_mutation": {
+    "ok": true,
+    "action": "pr.create",
+    "head": "1111111111111111111111111111111111111111",
+    "branch": "feat/demo",
+    "detail": "created draft PR #42",
+    "pr": {
+      "number": 42,
+      "url": "https://github.com/example/alpha/pull/42",
+      "title": "Demo edit",
+      "draft": true,
+      "branch": "feat/demo",
+      "base": "main",
+      "repo": "example/alpha"
+    }
+  },
+  "git_error": {
+    "error": "stale head"
+  },
+  "git_replay": {
+    "replayed": true,
+    "request_id": "req-git-1",
+    "action": "stage"
+  }
+}

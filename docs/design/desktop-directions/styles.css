@@ -1,0 +1,201 @@
+@font-face {
+  font-family: Mono;
+  font-weight: 100 800;
+  font-display: block;
+  src: url(assets/jetbrains-mono.woff2) format("woff2");
+}
+* { box-sizing: border-box }
+:root {
+  --bg: #111314;
+  --panel: #191b1c;
+  --raised: #232627;
+  --line: #2e3433;
+  --edge: #38423e;
+  --green: #5eea8c;
+  --wash: #183527;
+  --ink: #edf2ef;
+  --soft: #d0dad4;
+  --dim: #acb9b3;
+  --muted: #99a7a1;
+  --mono: Mono, monospace;
+}
+.app {
+  width: 1280px;
+  height: 800px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 2px solid var(--green);
+  position: relative;
+  isolation: isolate;
+  font: 440 13px/1.45 var(--mono);
+  font-variant-ligatures: none;
+  display: grid;
+  grid-template-rows: 52px minmax(0, 1fr) 32px;
+  overflow: hidden;
+}
+.app.narrow { width: 420px; grid-template-rows: 48px minmax(0, 1fr) 32px }
+.app :where(div, span, p, h1, h2, h3, h4) { margin: 0; min-width: 0 }
+.app :where(h1, h2, h3, h4, b, strong) { font-weight: 620 }
+.app h1 { font-size: 21px; line-height: 1.25 }
+.app h2 { font-size: 18px; line-height: 1.3 }
+.app h3 { font-size: 15px; line-height: 1.4 }
+.app h4 { font-size: 14px; line-height: 1.35 }
+.app.narrow h1 { font-size: 19px }
+.app svg { display: block; flex-shrink: 0 }
+.app .glyph { overflow: visible }
+.app .mono, .app code, .app time, .app kbd {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.app time { color: var(--muted) }
+.app kbd {
+  font-size: 11px;
+  color: var(--soft);
+  border: 1px solid var(--edge);
+  padding: 2px 4px;
+  min-width: 18px;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+}
+.app .eyebrow {
+  text-transform: uppercase;
+  font: 600 11px/1.5 var(--mono);
+  letter-spacing: .08em;
+  color: var(--dim);
+}
+.app .dim { color: var(--dim) }
+.app .soft { color: var(--soft) }
+.app .green, .app .mark, .app .rune { color: var(--green) }
+.app .mark, .app .rune { display: inline-flex; flex: none }
+.app .rune { width: 22px; height: 22px }
+.app .mark svg { height: 100%; width: 100%; align-self: center }
+.app .space { flex: 1 }
+.app .sep { color: var(--muted) }
+.app .row, .app .inline, .app .btn, .app .flag, .app .badge,
+.app .delta, .app .tabs, .app .group-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.app .inline, .app .btn, .app .flag, .app .badge, .app .delta {
+  display: inline-flex;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.app .inline { gap: 6px }
+.app .btn, .app .search {
+  padding: 0 12px;
+  height: 32px;
+  background: var(--raised);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 510;
+  line-height: 1.15;
+}
+.app .btn.solid { background: var(--green); border-color: var(--green); color: #0c2114; font-weight: 660 }
+.app .btn.solid kbd { border-color: #207442; color: #143922; margin-left: 4px }
+.app .btn .glyph { margin-left: -2px }
+.app .btn.solid .glyph { stroke-width: 2 }
+.app .flag {
+  height: 24px;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--green);
+}
+.app .badge {
+  font: 550 12px/1 var(--mono);
+  color: var(--soft);
+  gap: 0;
+}
+.app .badge::before { content: "[" }
+.app .badge::after { content: "]" }
+.app .delta { font: 500 12px var(--mono); gap: 6px; color: var(--soft) }
+.app .delta b { color: var(--green); font-weight: 550 }
+.app .dot { display: inline-block; height: 7px; width: 7px; background: var(--green) }
+.app .tabs { gap: 20px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 530; color: var(--dim) }
+.app .tabs > span { display: flex; align-items: center; gap: 6px; padding: 12px 0; position: relative }
+.app .tabs .active { color: var(--green) }
+.app .tabs .active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: currentColor;
+}
+.app .group-name { height: 44px; font-size: 14px; font-weight: 580; color: var(--soft) }
+.app .group-name svg:last-child { color: var(--muted) }
+.app .group-0, .app .active .badge, .app .group-0 .badge { color: var(--green) }
+.app .content { display: flex; min-height: 0 }
+.app .topbar, .app .statusbar, .app .wordmark, .app .search {
+  display: flex;
+  align-items: center;
+}
+.app .topbar {
+  padding: 0 16px;
+  gap: 24px;
+  border-bottom: 1px solid var(--edge);
+}
+.app .wordmark { font: 720 16px var(--mono) }
+.app .wordmark .rune { margin: 0 8px 0 -3px }
+.app .wordmark span { color: var(--green) }
+.app .project { padding-left: 24px; border-left: 1px solid var(--edge) }
+.app .search {
+  gap: 8px;
+  padding-inline: 8px;
+  color: var(--dim);
+  font-weight: 430;
+  background: var(--panel);
+}
+.app .topbar .search { width: 360px; margin-right: -12px }
+.app .statusbar {
+  border-top: 1px solid var(--edge);
+  font-size: 12px;
+  gap: 20px;
+  color: var(--dim);
+  padding: 0 16px;
+}
+.app .statusbar .tray { gap: 12px; color: var(--soft) }
+.app .statusbar .rune { width: 20px; height: 20px }
+.app .statusbar kbd { border: 0; padding: 0; min-width: 0; color: var(--green) }
+.app.narrow .topbar { padding: 0 12px; gap: 16px }
+.app.narrow .topbar .btn { padding: 0 8px; gap: 6px; height: 30px; font-size: 12px }
+.app.narrow .statusbar { padding: 0 12px }
+.app .sidebar {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 196px;
+  background: var(--bg);
+  border-right: 1px solid var(--edge);
+  padding: 0 8px 8px;
+}
+.app .sidebar .eyebrow { padding: 24px 8px 8px }
+.app .sidebar .navlink {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 8px;
+  color: var(--soft);
+}
+.app .navlink svg { color: var(--dim) }
+.app .navlink.active { background: var(--wash); color: var(--green) }
+.app .navlink.active svg { color: var(--green) }
+.app .composer { color: var(--soft); font-size: 12px }
+.app .composer .row { gap: 8px }
+.app .composer .prompt {
+  background: var(--raised);
+  color: var(--dim);
+  border: 1px solid var(--edge);
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.app .composer .row:last-child { padding-left: 12px }

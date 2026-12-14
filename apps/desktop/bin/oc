@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: oc [options] [prompt...]
+
+Open the Omarchy agent panel with a prompt, or run OpenCode headlessly.
+
+Options:
+  --panel              Open the panel (default on an interactive terminal)
+  --run                Run OpenCode headlessly (default for scripts/pipes)
+  --json               Headless with JSON output (implies --run)
+  -m, --model ID       Model in provider/model form
+  -a, --agent ID       Agent id
+  -s, --session ID     Continue a session
+  -c, --continue       Continue the last session
+  -f, --file PATH      Attach a file (repeatable)
+  -t, --title TITLE    Session title
+      --fork           Fork the session (headless)
+  -w, --worktree[=NAME] Start in a git worktree (headless)
+      --archived       Create an archived session (headless)
+      --thinking       Show thinking blocks (headless)
+      --auto           Auto-approve permissions (headless)
+  -h, --help           Show this help
+
+Stdin is appended to the prompt when piped.
+EOF
+}
+
+headless=false
+panel=false
+json=false
+continue_last=false
+fork=false
+worktree=false
+worktree_name=""
+archived=false
+thinking=false
+auto=false
+model=""
+agent=""
+session=""
+title=""
+files=()
+prompt_parts=()
+
+while (($#)); do
+  case "$1" in
+    --panel) headless=false; panel=true; shift ;;
+    --run) headless=true; panel=false; shift ;;
+    --json) headless=true; panel=false; json=true; shift ;;
+    -m|--model) model=${2:?--model needs a value}; shift 2 ;;
+    -a|--agent) agent=${2:?--agent needs a value}; shift 2 ;;
+    -s|--session) session=${2:?--session needs a value}; shift 2 ;;
+    -c|--continue) continue_last=true; shift ;;
+    -f|--file) files+=("${2:?--file needs a path}"); shift 2 ;;
+    -t|--title) title=${2:?--title needs a value}; shift 2 ;;
+    --fork) fork=true; shift ;;
+    -w|--worktree) worktree=true; shift ;;
+    --worktree=*) worktree=true; worktree_name=${1#*=}; shift ;;
+    --archived) archived=true; shift ;;
+    --thinking) thinking=true; shift ;;
+    --auto) auto=true; shift ;;
+    -h|--help) usage; exit 0 ;;
+    --) shift; prompt_parts+=("$@"); break ;;
+    -*) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
+    *) prompt_parts+=("$1"); shift ;;
+  esac
+done
+
+# Only an interactive terminal gets the panel by default. Scripts and pipes
+# must opt in with --panel so they never steal focus.
+if ! $panel && [[ ! -t 0 || ! -t 1 ]]; then
+  headless=true
+fi
+
+prompt="${prompt_parts[*]}"
+if [[ ! -t 0 ]]; then
+  stdin=$(cat)
+  if [[ -n $stdin ]]; then
+    prompt="${prompt:+$prompt$'\n\n'}$stdin"
+  fi
+fi
+
+if $headless; then
+  args=(run)
+  [[ -n $model ]] && args+=(--model "$model")
+  [[ -n $agent ]] && args+=(--agent "$agent")
+  [[ -n $session ]] && args+=(--session "$session")
+  $continue_last && args+=(--continue)
+  $fork && args+=(--fork)
+  if $worktree; then
+    if [[ -n $worktree_name ]]; then args+=(--worktree "$worktree_name")
+    else args+=(--worktree)
+    fi
+  fi
+  [[ -n $title ]] && args+=(--title "$title")
+  $archived && args+=(--archived)
+  $thinking && args+=(--thinking)
+  $auto && args+=(--auto)
+  $json && args+=(--format json)
+  for file in "${files[@]}"; do args+=(--file "$file"); done
+  [[ -n $prompt ]] && args+=("$prompt")
+  exec opencode "${args[@]}"
+fi
+
+if [[ -n $model ]]; then
+  provider=${model%%/*}
+  model_id=${model#*/}
+  if [[ $provider == "$model" || -z $model_id ]]; then
+    echo "Model must be provider/model" >&2
+    exit 2
+  fi
+  omarchy-shell yylva setModel "$provider" "$model_id" >/dev/null
+fi
+
+if [[ -n $agent ]]; then
+  omarchy-shell yylva command "/agent $agent" >/dev/null
+fi
+
+if [[ -n $session ]]; then
+  omarchy-shell yylva openSession "$session" >/dev/null
+elif $continue_last; then
+  if [[ -n $prompt ]]; then
+    omarchy-shell yylva continueLastPrompt "$prompt" >/dev/null
+    prompt=""
+  else
+    omarchy-shell yylva continueLast >/dev/null
+  fi
+fi
+
+for file in "${files[@]}"; do
+  omarchy-shell yylva command "/attach $file" >/dev/null
+done
+
+if [[ -n $prompt ]]; then
+  omarchy-shell yylva send "$prompt" >/dev/null
+fi
+
+omarchy-shell yylva open >/dev/null

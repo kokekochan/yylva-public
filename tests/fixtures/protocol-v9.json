@@ -1,0 +1,20 @@
+{
+  "protocol": 9,
+  "feature": "ratchet-read",
+  "status": {
+    "projects": [{"id":"chat1","title":"Bridge"}],
+    "active_runs": [{"run_id":"run1","conversation_id":"chat1","brief":"Check"}],
+    "pending_decisions": 1,
+    "waiting_workflows": 0
+  },
+  "runs": {"ok":true,"runs":[{"run_id":"run1","status":"running","mode":"direct","brief":"Check"}]},
+  "show": {"ok":true,"run":{"run_id":"run1","status":"running","mode":"direct","brief":"Check"}},
+  "events": {
+    "ok":true,
+    "events":[{"id":11,"run_id":"run1","event_type":"run_started","payload":{}}],
+    "last_event_id":11,
+    "has_more":false
+  },
+  "decisions": {"commands":[{"approval_id":"a1","action":"retry","requested_by":"test"}],"workflows":[]},
+  "disabled": {"error":"Ratchet disabled"}
+}

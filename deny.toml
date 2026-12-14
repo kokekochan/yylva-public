@@ -1,0 +1,40 @@
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "warn"
+ignore = []
+
+[licenses]
+allow = [
+  "Apache-2.0",
+  "MIT",
+  "BSD-3-Clause",
+  "ISC",
+  "Unicode-3.0",
+  "Zlib",
+  "MPL-2.0",
+  "CDLA-Permissive-2.0",
+]
+confidence-threshold = 0.8
+
+[bans]
+multiple-versions = "deny"
+wildcards = "deny"
+
+# Exact versions reviewed against Cargo.lock. These affect duplicate
+# detection only. All crates still pass through advisories, licenses,
+# explicit bans and sources. Revisit when their direct parents change.
+skip = [
+  { crate = "base64@0.23.1", reason = "hyper-util 0.1.22 requires 0.23. reqwest 0.12 still requires 0.22." },
+  { crate = "getrandom@0.2.17", reason = "ring 0.17 uses 0.2. uuid and tempfile use 0.4." },
+  { crate = "syn@2.0.119", reason = "derive_more-impl uses syn 2. async-trait uses syn 3." },
+  { crate = "windows-link@0.2.1", reason = "parking_lot_core uses 0.2. windows-sys 0.101 uses 0.101." },
+  { crate = "windows-sys@0.52.0", reason = "ring 0.17 requires 0.52 for Windows targets." },
+  { crate = "windows-sys@0.61.2", reason = "errno 0.3 uses 0.61. anstyle-query uses 0.101." },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

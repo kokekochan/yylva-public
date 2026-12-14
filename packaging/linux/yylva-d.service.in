@@ -1,0 +1,21 @@
+[Unit]
+Description=yylva_ daemon (@PROFILE@)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+Environment=YYLVA_PROFILE=@PROFILE@
+Environment=YYLVA_SUPERVISE_OPENCODE=@SUPERVISE@
+Environment=YYLVA_OPENCODE_READ_ONLY=@READ_ONLY@
+Environment=YYLVA_SERVICE_NAME=@SERVICE@
+Environment=OPENCODE_BIN=/usr/bin/opencode
+ExecStart=@CURRENT@/bin/yylva-d
+# OpenCode is an execution service, not a child scheduler: restarting the
+# daemon must not kill running agent sessions.
+KillMode=process
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

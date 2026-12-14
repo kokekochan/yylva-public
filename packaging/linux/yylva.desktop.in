@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=yylva_
+Comment=Chat with your OpenCode agents
+Exec=@BIN@/yylva gui
+Icon=yylva
+Terminal=false
+Categories=Development;Utility;
+StartupWMClass=yylva
+X-Omarchy-Titlebar-Icon=yylva
+X-Omarchy-Dock-Click=new

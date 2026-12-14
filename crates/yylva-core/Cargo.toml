@@ -1,0 +1,27 @@
+[package]
+name = "yylva-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Core protocol and domain types for yylva_"
+
+[dev-dependencies]
+tokio.workspace = true
+
+[dependencies]
+tempfile.workspace = true
+percent-encoding = "2"
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+dirs.workspace = true
+async-trait = "0.1"
+thiserror.workspace = true
+ring = "0.17"
+url = "2"
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["fs", "process"] }

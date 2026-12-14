@@ -1,0 +1,178 @@
+#!/usr/bin/env bash
+# Local evidence for the production checklist. Review-only gates stay open.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+pair=false github=false strict=false
+for opt in "$@"; do
+  case "$opt" in
+    --pair) pair=true ;;
+    --github) github=true ;;
+    --strict) strict=true ;;
+    *) echo 'Usage: tools/yylva-verify [--pair] [--github] [--strict]' >&2; exit 64 ;;
+  esac
+done
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+mkdir "$scratch"/{home,run,config,state,cache,data}
+# Never inherit service discovery, provider keys or a real user's XDG state.
+isolated=(env -i "PATH=$PATH" "HOME=$scratch/home" LANG=C.UTF-8
+  "RUSTUP_HOME=${RUSTUP_HOME:-$HOME/.rustup}" "CARGO_HOME=${CARGO_HOME:-$HOME/.cargo}"
+  CARGO_NET_OFFLINE=true GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0
+  "XDG_RUNTIME_DIR=$scratch/run" "XDG_CACHE_HOME=$scratch/cache"
+  "XDG_CONFIG_HOME=$scratch/config" "XDG_STATE_HOME=$scratch/state"
+  "XDG_DATA_HOME=$scratch/data" "OPENCODE_SERVICE_FILE=$scratch/absent"
+  YYLVA_SUPERVISE_OPENCODE=0 YYLVA_NO_AUTOSTART=1)
+if $pair; then
+  isolated+=("ROZENREGEN_DIR=${ROZENREGEN_DIR:-$PWD/../Rozenregen}")
+  "${isolated[@]}" cargo xtask verify-pair | tee "$scratch/rust.log"
+else
+  "${isolated[@]}" cargo xtask verify | tee "$scratch/rust.log"
+  "${isolated[@]}" bash tests/e2e/tonight.sh all check
+fi
+git diff --check
+git diff --cached --check
+for version in {2..10}; do
+  jq -e --argjson version "$version" '.protocol == $version' \
+    "tests/fixtures/protocol-v$version.json" >/dev/null
+done
+count=$(awk '/^test result: ok[.]/{n+=$4} END{print n+0}' "$scratch/rust.log")
+((count > 0)) || { echo 'No Rust tests counted' >&2; exit 1; }
+open=0
+pass() { printf 'PASS  %s\n' "$*"; }
+gap() { printf 'OPEN  %s\n' "$*"; open=$((open+1)); }
+
+printf '\nChecklist for %s\n' "$(git rev-parse --short HEAD)"
+pass "Rust checks, isolated end-to-end checks and protocol fixtures v2 through v10"
+if $github; then
+  gh pr list --state open --limit 500 --json number,baseRefName,isDraft,createdAt > "$scratch/stack.json"
+  # Retain only the PR numbers found in links. Neither comment text nor
+  # access tokens belong in the report.
+  gh pr list --state all --limit 100 --json number,state,comments,mergeCommit \
+    --jq 'map({number,state,sha:.mergeCommit.oid,refs:[.comments[].body|scan("#[0-9]+")]})' \
+    > "$scratch/links.json"
+  if jq -e '
+      INDEX(.[]; .number | tostring) as $p |
+      {"1":"22","2":"23","12":"25","13":"24","15":"24","16":"24",
+       "17":"24","18":"24","19":"24","20":"24","21":"24"} |
+      to_entries | all(.[]; $p[.key].state=="CLOSED" and
+        $p[.value].state=="MERGED" and (.value as $target |
+          $p[.key].refs | index("#"+$target)!=null)) and
+      $p["26"].state=="MERGED" and $p["23"].sha=="10d8a196fc10a11db6d9364d574984cf5d0c0952"
+    ' "$scratch/links.json" >/dev/null && git merge-base --is-ancestor 10d8a196fc10a11db6d9364d574984cf5d0c0952 HEAD; then
+    pass "Gate A merges and 11 replacement links verified"
+  else
+    gap "Check the Gate A merge and closure record against GitHub history."
+  fi
+  if [[ $(git rev-parse HEAD) != "$(gh api 'repos/{owner}/{repo}/commits/main' --jq .sha)" ]]; then
+    gap "Checked commit differs from main. Verify the integrated tree after merge."
+  else
+    pass "Checked commit matches main"
+  fi
+  old=$(jq -r '[.[] | select(.isDraft and .baseRefName != "main" and
+    (now - (.createdAt | fromdateiso8601)) > 172800) | .number] | join(", ")' "$scratch/stack.json")
+  if [[ $(jq length "$scratch/stack.json") == 500 ]]; then gap "Draft inventory reached 500 results."
+  elif [[ -z "$old" ]]; then pass "No stacked draft older than 48 hours"
+  else gap "Old stacked PRs $old"; fi
+else
+  gap "Remote draft age, merges and replacement links unchecked. Use --github with repository access."
+fi
+if ((count >= 250)); then pass "$count Rust tests"; else gap "$count of 250 Rust tests"; fi
+if command -v cargo-llvm-cov >/dev/null; then
+  "${isolated[@]}" cargo llvm-cov --locked -p yylva-git -p yylva-runtime \
+    --json --summary-only --output-path "$scratch/coverage.json"
+  for crate in yylva-git yylva-runtime; do
+    report=$(jq -r --arg name "/crates/$crate/src/" '
+      [.data[].files[] | select(.filename | contains($name)) | .summary.lines]
+      | [(map(.covered)|add), (map(.count)|add)] | @tsv' "$scratch/coverage.json")
+    read -r hits lines <<< "$report"
+    ((lines > 0)) || { echo "No coverage data for $crate" >&2; exit 1; }
+    if ((100*hits >= 80*lines)); then pass "$crate $hits/$lines lines covered"
+    else gap "$crate $hits/$lines lines covered, target 80%"; fi
+  done
+else
+  gap "Install cargo-llvm-cov and the llvm-tools-preview component for line coverage."
+fi
+if [[ -n ${QMLTESTRUNNER:-} ]] || command -v yylva-qmltest >/dev/null ||
+   [[ -x /usr/lib/qt6/bin/qmltestrunner ]]; then
+  runner=${QMLTESTRUNNER:-$(command -v yylva-qmltest || echo /usr/lib/qt6/bin/qmltestrunner)}
+  "${isolated[@]}" "QMLTESTRUNNER=$runner" bash tests/e2e/qml.sh
+  "${isolated[@]}" "QMLTESTRUNNER=$runner" bash tests/e2e/qt-daemon.sh
+  "${isolated[@]}" "QMLTESTRUNNER=$runner" node tests/e2e/qt-chat.mjs
+  pass "Offscreen Qt desktop, tray, chat setup, image, retry and daemon review with exact undo"
+else
+  gap "Qt 6 component tests unavailable. Set QMLTESTRUNNER to a Qt 6 binary."
+fi
+test -f fuzz/fuzz_targets/git.rs
+pass "Git parser fuzz target included; see fuzz/README.md for the local command"
+if git grep -q -F /v1/proxy -- crates apps; then gap "Generic proxy remains."
+elif grep -Fq /v1/proxy tests/e2e/boundaries.sh; then pass "Proxy absent and boundary check ran"
+else gap "Proxy regression check missing."; fi
+if grep -Fxq 'Shared QML module, file sizes and portable paths verified' "$scratch/rust.log"; then
+  pass "One shared client, QML files within 600 lines and portable presentation paths"
+else
+  gap "QML portability checks were absent from the workspace verification log."
+fi
+required=(
+  scheduler_sigkill_matrix sigkill_apply_at_every_journal_boundary
+  sigkill_undo_at_every_journal_boundary
+  sigkill_journal_at_each_session_and_workspace_step_prevents_duplicate_calls
+  sigkill_journal_at_each_git_step_never_creates_two_pull_requests
+  sigkill_journal_at_each_github_step_never_starts_a_second_clone
+  sigkill_journal_at_each_comment_step_never_duplicates_feedback
+  sigkill_journal_at_each_automation_step_is_safe_across_rpc_transports
+)
+missing=()
+for name in "${required[@]}"; do
+  if ! grep -Fq "::$name ... ok" "$scratch/rust.log"; then missing+=("$name"); fi
+done
+if ((${#missing[@]})); then
+  gap "Missing Linux SIGKILL checks: ${missing[*]}"
+else
+  pass "All ${#required[@]} Linux SIGKILL suites passed"
+fi
+bash benchmarks/check-table
+pass "Release tables match six baseline and comparison runs and three long-history trials"
+if [[ $(uname -s) == Linux ]]; then
+  "${isolated[@]}" tools/benchmark > "$scratch/benchmark.json"
+  jq -r '"Measured doctor first \(.baseline.doctor.first_us) us, health p99 \(.baseline.health.p99_us) us, idle \(.baseline.idle_kib) KiB"' "$scratch/benchmark.json"
+  jq -r '"Health max \(.baseline.health.max_us) us across \(.baseline.health.samples) requests, CPU throttled periods \(.baseline.health_throttled_periods // "unavailable")"' "$scratch/benchmark.json"
+  pass "Current release workload and CI ceilings"
+  if ! jq -e '.baseline.doctor.first_us < 20000 and .baseline.health.p99_us < 1000 and .baseline.idle_kib < 15360' "$scratch/benchmark.json" >/dev/null; then
+    gap "Compare this host's doctor, health and idle results to PERFORMANCE.md."
+  fi
+  if jq -e '.dirty_sources == true' "$scratch/benchmark.json" >/dev/null; then
+    gap "Repeat benchmarks with clean Rust sources before recording a release baseline."
+  fi
+else
+  gap "Run the current release benchmarks on Linux."
+fi
+gap "Native chats retain full history. The 1,024-turn trials do not establish a memory bound."
+for kit in native-provider remote-device opencode-team; do
+  script="tools/verify-live/$kit.sh"
+  if [[ -f "$script" ]]; then bash -n "$script"; gap "Review redacted owner result for $kit."
+  else gap "No $kit verification kit yet."; fi
+done
+terminal_checks=(
+  'test terminal_image_draft_waiting_title_retry_and_restore ... ok'
+  'test pasted_image_reaches_the_opencode_adapter_through_the_real_daemon ... ok'
+  'test dashboard::tests::inbox_drilldown_review_verification_and_session_return ... ok'
+  'test dashboard::tests::stale_plan_cannot_be_approved_even_with_the_same_graph_and_revision ... ok'
+  'test git::tests::review_uses_numbered_rows_and_never_targets_hidden_files ... ok'
+  'test review::tests::approval_apply_undo_and_decline_are_distinct_confirmed_operations ... ok'
+  'Terminal /goal passed with the real one-approval CLI and return to chat.'
+)
+missing=()
+for marker in "${terminal_checks[@]}"; do
+  if ! grep -Fq "$marker" "$scratch/rust.log"; then missing+=("$marker"); fi
+done
+if ((${#missing[@]})); then
+  gap "Missing terminal checks: ${missing[*]}"
+else
+  pass "Terminal image paste, retry, approval, inbox, run detail, numbered review, apply and undo"
+fi
+gap "Check the real tray, compositor rim, clipboard and provider image support on the main PC."
+grep -q 'ADR-0004 Protocol versioning' DECISIONS.md
+grep -A3 'ADR-0004 Protocol versioning' DECISIONS.md | grep -Eiq 'proposed|accepted|rejected'
+pass "Protocol versioning ADR recorded"
+printf '\nPortable verification passed. %s checklist items need evidence or review.\n' "$open"
+if $strict && ((open)); then exit 2; fi

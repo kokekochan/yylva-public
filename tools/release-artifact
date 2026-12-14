@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# Build the trusted HEAD offline. The production layout is staged under a
+# disposable XDG root. No installation, migration, service or publication.
+set -euo pipefail
+umask 077
+unset CDPATH GZIP TAR_OPTIONS POSIXLY_CORRECT
+export TZ=UTC LC_ALL=C LANG=C
+check=false
+if [[ ${1-} == --check ]]; then check=true; shift; fi
+if [[ $# != 1 || -z ${1-} || $1 == -* ]]; then
+  echo "usage: tools/release-artifact [--check] NEW_OUTPUT_DIRECTORY" >&2
+  exit 2
+fi
+destination=$1
+[[ $destination == /* ]] || destination=$PWD/$destination
+if [[ -e $destination || -L $destination ]]; then
+  echo "Choose a new output directory. Refusing to replace $destination." >&2
+  exit 2
+fi
+cd "$(dirname "$0")/.."
+root=$(pwd -P)
+revision=$(git rev-parse --verify HEAD)
+if ! git diff --cached --quiet "$revision" -- || ! git diff --quiet --; then
+  echo "Commit tracked changes before building HEAD." >&2
+  exit 1
+fi
+epoch=$(git show -s --format=%ct "$revision")
+host=$(rustc -vV | sed -n 's/^host: //p')
+[[ $host == x86_64-unknown-linux-gnu ]] || { echo "Unsupported release host: $host" >&2; exit 1; }
+archive="yylva-$host.tar.gz"
+bom="yylva-$host.cdx.json"
+cargo_home=$(realpath -m -- "${CARGO_HOME:-$HOME/.cargo}")
+rustup_home=$(realpath -m -- "${RUSTUP_HOME:-$HOME/.rustup}")
+git_dir=$(git rev-parse --absolute-git-dir)
+mkdir -p target
+scratch=$(mktemp -d "$root/target/releasekit.XXXXXXXX")
+trap 'rm -rf -- "$scratch"' EXIT
+
+build_candidate() (
+  local work=$1 stage flags encoded cflags
+  mkdir -p "$work"/{home,src,out,data,dist}
+  export HOME="$work/home" XDG_DATA_HOME="$work/data" CARGO_TARGET_DIR="$work/out"
+  # Use a private index for both the snapshot and the installer's git ls-files.
+  # An ignored file, an untracked QML component or a dirty worktree cannot
+  # enter the second build between checks.
+  export GIT_DIR="$git_dir" GIT_INDEX_FILE="$work/index"
+  git read-tree "$revision"
+  git ls-files -z -- .cargo/config.toml Cargo.lock Cargo.toml rust-toolchain.toml crates \
+    apps/desktop apps/agents apps/shared packaging/linux LICENSE NOTICE THIRD_PARTY_NOTICES.md \
+    tools/install-profile tools/stage-qml tools/release/sbom.mjs \
+    ':!apps/desktop/.env' ':!apps/desktop/secret.json' ':!apps/agents/transcript.db' |
+    git -c core.autocrlf=false checkout-index -z --stdin --prefix="$work/src/"
+  export GIT_WORK_TREE="$work/src"
+  cd "$GIT_WORK_TREE"
+
+  # Both Rust and bundled C sources can embed source and registry paths.
+  flags=("--remap-path-prefix=$work=/build" "--remap-path-prefix=$cargo_home=/cargo"
+         "--remap-path-prefix=$rustup_home=/rustup")
+  encoded=$(IFS=$'\x1f'; echo "${flags[*]}")
+  printf -v cflags '%q ' "-ffile-prefix-map=$work=/build" "-ffile-prefix-map=$cargo_home=/cargo"
+  local -a compiler=(env -i PATH="$PATH" HOME="$HOME" LANG=C LC_ALL=C TZ=UTC
+    SOURCE_DATE_EPOCH="$epoch" ZERO_AR_DATE=1 CC_SHELL_ESCAPED_FLAGS=1 CFLAGS="$cflags"
+    CARGO_HOME="$cargo_home" RUSTUP_HOME="$rustup_home" CARGO_TARGET_DIR="$CARGO_TARGET_DIR"
+    CARGO_INCREMENTAL=0 CARGO_ENCODED_RUSTFLAGS="$encoded" cargo)
+  local -a products=(-p yylva-cli -p yylva-daemon -p yylva-tui)
+  "${compiler[@]}" metadata --locked --offline --format-version 1 --filter-platform "$host" \
+    > "$work/metadata.json"
+  "${compiler[@]}" tree --locked --offline "${products[@]}" --target "$host" \
+    --edges normal,build --prefix depth --format '|{p}' > "$work/tree.txt"
+  "${compiler[@]}" build --locked --offline "${products[@]}" --release --bins \
+    --message-format json-render-diagnostics > "$work/build.jsonl"
+  stage=$(tools/install-profile production)
+  install -Dm600 -t "$stage/share/yylva/doc" LICENSE NOTICE THIRD_PARTY_NOTICES.md Cargo.lock
+  (
+    cd "$stage"
+    if [[ -n $(find . -mindepth 1 \( ! -type d ! -type f -o -name '.*' -o -name 'secret.json' \
+      -o -name '*.py' -o -name '*.pyc' -o -name '*.db*' -o -name '*.sqlite*' -o -name '*.log' \
+      -o -name '*.key' -o -name '*.pem' \) -print -quit) ]]; then
+      echo "Unexpected link, special file or private data in release payload." >&2
+      exit 1
+    fi
+    sha256sum receipt share/yylva/doc/* >> SHA256SUMS
+    sha256sum --quiet -c SHA256SUMS
+    tar --sort=name --format=gnu --mtime="@$epoch" --owner=0 --group=0 --numeric-owner \
+      --mode=u+rwX,go-rwx -cf - . | gzip -n -9 > "$work/dist/$archive"
+  )
+  node tools/release/sbom.mjs "$work" "$stage" "$revision" "$host" "$work/dist/$archive" \
+    > "$work/dist/$bom"
+  cd "$work/dist"
+  tar -tzf "$archive" > CONTENTS
+  sha256sum "$archive" "$bom" CONTENTS > SHA256SUMS
+)
+
+build_candidate "$scratch/first"
+if $check; then
+  build_candidate "$scratch/independent"
+  diff -qr "$scratch/first/dist" "$scratch/independent/dist"
+  echo "Both independent builds produced byte-identical release files."
+fi
+mkdir -- "$destination"
+cp -- "$scratch/first/dist/"* "$destination/"
+(cd "$destination" && sha256sum -c SHA256SUMS)
+printf 'Prepared %s at %s\n' "$revision" "$destination"

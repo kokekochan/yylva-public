@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Launch the yylva_ standalone window, reusing the running instance.
+set -euo pipefail
+
+PLUGIN_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+export QML2_IMPORT_PATH="$PLUGIN_DIR${QML2_IMPORT_PATH:+:$QML2_IMPORT_PATH}"
+export QS_APP_ID="yylva"
+export YYLVA_SERVICE_NAME="yylva-d.service"
+if [[ ${XDG_RUNTIME_DIR:-} == /* ]]; then
+  export YYLVA_RUNTIME_FILE="$XDG_RUNTIME_DIR/yylva/daemon.json"
+else
+  export YYLVA_RUNTIME_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/yylva/run/daemon.json"
+fi
+
+systemctl --user start "$YYLVA_SERVICE_NAME" >/dev/null 2>&1 || true
+
+if qs ipc -p "$PLUGIN_DIR/App.qml" call -- yylva.app show >/dev/null 2>&1; then
+  exit 0
+fi
+
+exec qs -n -p "$PLUGIN_DIR/App.qml"

@@ -1,0 +1,35 @@
+{
+  "protocol": 6,
+  "runtime": {
+    "pid": 4242,
+    "port": 4321,
+    "token": "0000000000000000000000000000000000000000000000000000000000000000",
+    "protocol": 6
+  },
+  "health": {
+    "product": "yylva_",
+    "version": "0.1.0",
+    "protocol": 6,
+    "status": "ok",
+    "database": "ok",
+    "backend": "opencode",
+    "pid": 4242
+  },
+  "opencode_capabilities": {
+    "backend": "none",
+    "supported": ["sessions", "messages", "permissions", "diff", "interrupt"],
+    "unsupported": [
+      {
+        "operation": "share",
+        "state": "upstream-absent",
+        "reason": "External session sharing is disabled and has no dedicated upstream OpenCode route"
+      }
+    ]
+  },
+  "opencode_action": {
+    "ok": true,
+    "session_id": "ses-1",
+    "action": "interrupt",
+    "detail": "interrupt acknowledged"
+  }
+}

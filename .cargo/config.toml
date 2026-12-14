@@ -1,0 +1,8 @@
+[build]
+target-dir = "target"
+
+[alias]
+xtask = "run --locked --package xtask --"
+
+[term]
+color = "auto"

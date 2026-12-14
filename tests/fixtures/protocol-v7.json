@@ -1,0 +1,40 @@
+{
+  "protocol": 7,
+  "runtime": {
+    "pid": 4242,
+    "port": 4321,
+    "token": "0000000000000000000000000000000000000000000000000000000000000000",
+    "protocol": 7
+  },
+  "health": {
+    "product": "yylva_",
+    "version": "0.1.0",
+    "protocol": 7,
+    "status": "ok",
+    "database": "ok",
+    "backend": "none",
+    "pid": 4242
+  },
+  "project_resume": {
+    "project": {
+      "id": "proj-alpha",
+      "name": "alpha",
+      "device_id": "local",
+      "canonical_root": "/workspace/alpha",
+      "remote_url": "",
+      "default_branch": "main",
+      "preferred_backend": "opencode",
+      "preferred_model": "",
+      "note_text": "Next: verify branch",
+      "note_revision": 2,
+      "handoff_text": "",
+      "last_session_id": "ses-1",
+      "last_run_id": "",
+      "updated_at": 1700000000
+    },
+    "active_backend": "none",
+    "current_branch": "main",
+    "dirty": false,
+    "summary": "alpha on main (clean)"
+  }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; connect-src 'none'">
+  <title>yylva_ · Desktop studies</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="directions.css">
+  <link rel="stylesheet" href="review.css">
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+  <header id="viewer">
+    <div class="intro">
+      <div><b>yylva_</b> Desktop studies</div>
+      <div class="hint">A · Inbox → C · Run → A · Review</div>
+    </div>
+    <nav aria-label="Compare desktop designs">
+      <div class="switch" aria-label="Direction" role="group">
+        <button data-direction="a" aria-keyshortcuts="A"><b>A</b> Inbox</button>
+        <button data-direction="b" aria-keyshortcuts="B"><b>B</b> Board</button>
+        <button data-direction="c" aria-keyshortcuts="C"><b>C</b> Cockpit</button>
+      </div>
+      <div class="switch" aria-label="View" role="group">
+        <button data-view="home" aria-keyshortcuts="1">Home</button>
+        <button data-view="run" aria-keyshortcuts="2">Run</button>
+        <button data-view="review" aria-keyshortcuts="3">Review</button>
+      </div>
+      <div class="switch" aria-label="Width" role="group">
+        <button data-size="wide" aria-keyshortcuts="W" title="1280 × 800">Desktop</button>
+        <button data-size="narrow" aria-keyshortcuts="N" title="420 × 800">Narrow</button>
+      </div>
+    </nav>
+    <div class="stepper">
+      <button id="flow" aria-keyshortcuts="F" title="Follow the selected layouts from Inbox to Run to Review (F)"></button>
+      <button id="prev" aria-label="Previous study" aria-keyshortcuts="ArrowLeft">←</button>
+      <samp id="count"></samp>
+      <button id="next" aria-label="Next study" aria-keyshortcuts="ArrowRight">→</button>
+    </div>
+  </header>
+  <main id="stage" aria-labelledby="caption">
+    <div id="canvas"></div>
+    <noscript>Enable local JavaScript to view the studies.</noscript>
+  </main>
+  <footer id="notes">
+    <div id="caption" aria-live="polite"></div>
+    <span class="sample">Static · Sample data</span>
+    <button id="zoom" aria-pressed="false" aria-keyshortcuts="Z">Actual size</button>
+  </footer>
+  <script src="icons.js"></script>
+  <script src="common.js"></script>
+  <script src="directions.js"></script>
+  <script src="review.js"></script>
+  <script src="viewer.js"></script>
+</body>
+</html>

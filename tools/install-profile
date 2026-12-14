@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Stage a private Linux installation without starting services or changing PATH.
+set -euo pipefail
+umask 077
+case ${1-} in
+  development) mode=debug ;;
+  production) mode=release ;;
+  *) echo "usage: $0 development|production [--dry-run]" >&2; exit 2 ;;
+esac
+[[ $# == 1 || ( $# == 2 && $2 == --dry-run ) ]] || exit 2
+root=${XDG_DATA_HOME:-"$HOME/.local/share"}/yylva/installs/$1
+[[ $root == /* ]] || exit 2
+cd "$(dirname "$0")/.."
+src=${CARGO_TARGET_DIR:-target}/$mode
+if [[ ${2-} == --dry-run ]]; then
+  printf 'Would stage %s/{yylva,yylva-d,yylva-tui} under %s\n' "$src" "$root"
+  exit
+fi
+for name in yylva yylva-d yylva-tui; do
+  [[ -f $src/$name && -x $src/$name ]] || { echo "Missing executable: $src/$name" >&2; exit 1; }
+done
+mkdir -p "$root"
+dest=$(mktemp -d "$root/build.XXXXXXXX")
+mkdir -p "$dest/bin" "$dest/libexec" "$dest/share/yylva" "$dest/share/yylva/assets" "$dest/share/yylva/packaging"
+for name in yylva yylva-d yylva-tui; do
+  install -m 700 "$src/$name" "$dest/libexec/$name"
+  cat > "$dest/bin/$name" <<'WRAPPER'
+#!/usr/bin/env bash
+set -euo pipefail
+base=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd -P)
+profile=$(head -n 1 "$base/receipt")
+[[ $profile == profile=development || $profile == profile=production ]] || exit 1
+if [[ -z ${OPENCODE_SERVICE_FILE:-} ]]; then
+  export OPENCODE_SERVICE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/opencode/service.json"
+fi
+if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} && -S ${XDG_RUNTIME_DIR:-/run/user/$UID}/bus ]]; then
+  export DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR:-/run/user/$UID}/bus"
+fi
+if [[ $profile == profile=development ]]; then
+  [[ ${XDG_RUNTIME_DIR:-} == /* ]] || exit 1
+  : "${XDG_STATE_HOME:=$HOME/.local/state}" "${XDG_CONFIG_HOME:=$HOME/.config}" "${XDG_CACHE_HOME:=$HOME/.cache}"
+  # A terminal launched from the desktop inherits the development profile,
+  # but its Wayland host can reset just the runtime directory.
+  for key in XDG_RUNTIME_DIR XDG_STATE_HOME XDG_CONFIG_HOME XDG_CACHE_HOME; do
+    directory=${!key}
+    if [[ ${YYLVA_PROFILE:-} != development || $directory != */yylva-dev ]]; then
+      directory=$directory/yylva-dev
+    fi
+    export "$key=$directory"
+  done
+  export YYLVA_SERVICE_NAME=yylva-dev-d.service
+  # Direct daemon launches must retain the development unit's isolation.
+  export YYLVA_OPENCODE_READ_ONLY=1 YYLVA_SUPERVISE_OPENCODE=0
+else
+  export YYLVA_SERVICE_NAME=yylva-d.service
+fi
+export YYLVA_PROFILE=${profile#profile=}
+if [[ ${XDG_RUNTIME_DIR:-} == /* ]]; then
+  export YYLVA_RUNTIME_FILE="$XDG_RUNTIME_DIR/yylva/daemon.json"
+else
+  export YYLVA_RUNTIME_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/yylva/run/daemon.json"
+fi
+name=${0##*/}
+case $name in
+  yylva-dev) name=yylva ;;
+esac
+exec "$base/libexec/$name" "$@"
+WRAPPER
+  chmod 700 "$dest/bin/$name"
+done
+copy_tracked_tree() {
+  local source=$1 destination=$2 file
+  while IFS= read -r -d '' file; do
+    mkdir -p "$destination/$(dirname "$file")"
+    cp "$source/$file" "$destination/$file"
+  done < <(cd "$source" && git ls-files -z)
+}
+tools/stage-qml "$dest/share/yylva/qml"
+# These compatibility launchers address production directly, and oc can
+# start OpenCode itself. Development uses the isolated yylva-dev gui wrapper.
+if [[ $1 == production ]]; then
+  for file in apps/desktop/bin/{yylva-app,oc}; do
+    git ls-files --error-unmatch "$file" >/dev/null
+    [[ -f $file && ! -L $file ]]
+    install -Dm700 "$file" "$dest/share/yylva/qml/yylva/bin/${file##*/}"
+  done
+fi
+copy_tracked_tree apps/desktop/icons "$dest/share/yylva/assets"
+copy_tracked_tree apps/agents/assets "$dest/share/yylva/assets"
+copy_tracked_tree packaging/linux "$dest/share/yylva/packaging"
+if find "$dest/share" -type f \( -name '*.py' -o -name '*.pyc' -o -name '.env' -o -name '*.db' -o -name '*.sqlite' -o -name '*.log' \) | grep -q .; then
+  echo "Forbidden file in staged payload" >&2
+  exit 1
+fi
+(
+  cd "$dest"
+  find bin libexec share -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+  printf 'profile=%s\nmode=%s\n' "$1" "$mode" > receipt
+)
+printf '%s\n' "$dest"

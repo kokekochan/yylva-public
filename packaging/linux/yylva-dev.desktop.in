@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=yylva_ (development)
+Comment=Development build of yylva_
+Exec=@BIN@/yylva-dev gui
+Icon=yylva-dev
+Terminal=false
+NoDisplay=true
+Categories=Development;Utility;
+StartupWMClass=yylva-dev
+X-Omarchy-Titlebar-Icon=yylva-dev
+X-Omarchy-Dock-Click=new

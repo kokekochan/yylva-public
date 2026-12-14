@@ -1,0 +1,35 @@
+name: Feature request
+description: Propose a workflow or capability
+labels: [enhancement, needs-triage]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What workflow is difficult or missing?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - CLI
+        - TUI
+        - GUI
+        - Daemon/IPC
+        - Agents
+        - Providers
+        - Git/orchestration
+        - Installation/migration
+        - Other

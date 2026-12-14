@@ -1,0 +1,25 @@
+[package]
+name = "yylva-git"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Git isolation and review backend for yylva_"
+
+[dependencies]
+yylva-core = { path = "../yylva-core", version = "0.1.0" }
+async-trait = "0.1"
+rustix = { version = "1", features = ["fs"] }
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+tree-sitter-highlight = "0.25"
+tree-sitter-typescript = "0.23"
+tree-sitter-yaml = "0.7"
+uuid.workspace = true
+
+[features]
+fuzzing = []

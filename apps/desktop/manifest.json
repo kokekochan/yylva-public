@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "yylva",
+  "name": "yylva_",
+  "version": "0.1.0",
+  "author": "yylva contributors",
+  "license": "Apache-2.0",
+  "description": "yylva_: native agent chat and orchestration for the desktop",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "yylva_",
+    "description": "Chat, models, runs and agent usage in one panel",
+    "category": "AI",
+    "aliases": ["agent", "agents", "chat", "agent-chat"],
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

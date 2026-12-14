@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Development walkthrough. Reuse the trusted synthetic project from the
+# CLI and Qt tests. Do not copy any profile, prompt, key or personal file.
+set -euo pipefail
+usage() {
+  echo "Usage: tools/try-yylva"
+  echo "Open one synthetic team run in a disposable Git repository."
+  echo "Requires: cargo build --workspace --bins --locked"
+}
+if [[ $# == 1 && ( $1 == --help || $1 == -h ) ]]; then usage; exit 0; fi
+if (( $# )); then usage >&2; exit 2; fi
+if [[ ! -t 0 || ! -t 1 ]]; then echo "Open the walkthrough in a terminal." >&2; exit 2; fi
+cd "$(dirname "$0")/.."
+bin=${CARGO_TARGET_DIR:-"$PWD/target"}/debug
+for tool in yylva yylva-d yylva-tui; do
+  [[ -x "$bin/$tool" ]] || { usage >&2; exit 1; }
+done
+echo "Preparing one local test project. The demo discards its temporary files when you exit."
+# shellcheck source=tests/e2e/codex-project.bash
+source tests/e2e/codex-project.bash "$bin"
+# Only the fake worker can use these markers. It cannot run until the
+# daemon actually receives a matching plan approval in the dashboard.
+printf '%s\n' "$id" > authorized
+echo resume > continue-goal
+(
+  cd project
+  "${isolated[@]}" LANG=C.UTF-8 TERM="${TERM:-xterm-256color}" YYLVA_NO_AUTOSTART=1 \
+    "$bin/yylva" tui --dashboard
+)
+echo "Walkthrough closed. Removing the temporary daemon, project and session."

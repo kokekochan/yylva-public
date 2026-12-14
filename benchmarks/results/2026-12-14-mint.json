@@ -1,0 +1,458 @@
+[
+  {
+    "agents": {
+      "all_replies_us": 55098,
+      "concurrency": 8,
+      "peak_kib": 11928
+    },
+    "baseline": {
+      "doctor": {
+        "first_us": 4757,
+        "max_us": 4757,
+        "p50_us": 2630,
+        "p99_us": 4757,
+        "samples": 25
+      },
+      "health": {
+        "first_us": 132,
+        "max_us": 362,
+        "p50_us": 95,
+        "p99_us": 199,
+        "samples": 500
+      },
+      "health_throttled_periods": 0,
+      "idle_kib": 8716,
+      "peak_kib": 8716
+    },
+    "binary_bytes": {
+      "yylva": 7712336,
+      "yylva-d": 14065000
+    },
+    "ceilings": {
+      "/agents/all_replies_us": 3000000,
+      "/baseline/doctor/first_us": 150000,
+      "/baseline/doctor/p50_us": 30000,
+      "/baseline/health/p50_us": 2000,
+      "/baseline/health/p99_us": 50000,
+      "/baseline/idle_kib": 32768,
+      "/events/delivery/p50_us": 1000,
+      "/events/delivery/p99_us": 15000,
+      "/peak_daemon_kib": 131072,
+      "/store/load/p50_us": 500000,
+      "/transcript/appends/delivery/p50_us": 3000000,
+      "/transcript/appends/growth_kib": 98304,
+      "/transcript/growth_kib": 24576,
+      "/transcript/ready_us": 1000000,
+      "/transcript/tail_200/p50_us": 60000,
+      "/transcript/tail_200/p99_us": 300000
+    },
+    "events": {
+      "delivery": {
+        "first_us": 31,
+        "max_us": 75,
+        "p50_us": 32,
+        "p99_us": 58,
+        "samples": 200
+      },
+      "peak_kib": 9748
+    },
+    "peak_daemon_kib": 56192,
+    "protocol": 10,
+    "regressions": [],
+    "schema": "5",
+    "store": {
+      "load": {
+        "first_us": 34397,
+        "max_us": 36386,
+        "p50_us": 34397,
+        "p99_us": 36386,
+        "samples": 5
+      },
+      "runs": 1000
+    },
+    "transcript": {
+      "appends": {
+        "delivery": {
+          "first_us": 36770,
+          "max_us": 271306,
+          "p50_us": 25725,
+          "p99_us": 271306,
+          "samples": 16
+        },
+        "growth_kib": 5228,
+        "rss_kib_per_turn": [
+          34300,
+          50868,
+          50956,
+          50964,
+          51024,
+          51028,
+          51028,
+          51028,
+          51028,
+          51028,
+          56088,
+          56184,
+          56188,
+          56188,
+          56192,
+          56192
+        ]
+      },
+      "first_page_us": 4530,
+      "growth_kib": 64,
+      "loaded_kib": 25320,
+      "messages": 10000,
+      "peak_kib": 56192,
+      "read_peak_kib": 27764,
+      "ready_us": 25875,
+      "restart": {
+        "messages": 10032,
+        "provider_messages": 10033,
+        "ready_us": 28699,
+        "rss_kib": 25924,
+        "snapshot_bytes": 4875802
+      },
+      "rss_kib_per_10_reads": [
+        26160,
+        26176,
+        26180,
+        26180,
+        26200,
+        26204,
+        26204,
+        26208,
+        26212,
+        26216
+      ],
+      "snapshot_bytes": 4865862,
+      "tail_200": {
+        "first_us": 3621,
+        "max_us": 6016,
+        "p50_us": 3522,
+        "p99_us": 4059,
+        "samples": 100
+      },
+      "warm_kib": 26152
+    },
+    "commit": "bed5247ce3a646a9df274b0c1a4665f115d10afe",
+    "dirty_sources": false,
+    "utc": "2026-12-14T12:40:17Z",
+    "profile": "release",
+    "environment": {
+      "os": "Debian GNU/Linux 13 (trixie)",
+      "kernel": "Linux 6.18.64 x86_64",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "logical_processors": 5,
+      "host_memory_kib": 34905980,
+      "cgroup_cpu_max": "400000 100000",
+      "cgroup_memory_max_bytes": "34359738368",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+    }
+  },
+  {
+    "agents": {
+      "all_replies_us": 27167,
+      "concurrency": 8,
+      "peak_kib": 12204
+    },
+    "baseline": {
+      "doctor": {
+        "first_us": 3270,
+        "max_us": 3270,
+        "p50_us": 2080,
+        "p99_us": 3270,
+        "samples": 25
+      },
+      "health": {
+        "first_us": 102,
+        "max_us": 1238,
+        "p50_us": 79,
+        "p99_us": 470,
+        "samples": 500
+      },
+      "health_throttled_periods": 0,
+      "idle_kib": 8512,
+      "peak_kib": 8516
+    },
+    "binary_bytes": {
+      "yylva": 7712336,
+      "yylva-d": 14065000
+    },
+    "ceilings": {
+      "/agents/all_replies_us": 3000000,
+      "/baseline/doctor/first_us": 150000,
+      "/baseline/doctor/p50_us": 30000,
+      "/baseline/health/p50_us": 2000,
+      "/baseline/health/p99_us": 50000,
+      "/baseline/idle_kib": 32768,
+      "/events/delivery/p50_us": 1000,
+      "/events/delivery/p99_us": 15000,
+      "/peak_daemon_kib": 131072,
+      "/store/load/p50_us": 500000,
+      "/transcript/appends/delivery/p50_us": 3000000,
+      "/transcript/appends/growth_kib": 98304,
+      "/transcript/growth_kib": 24576,
+      "/transcript/ready_us": 1000000,
+      "/transcript/tail_200/p50_us": 60000,
+      "/transcript/tail_200/p99_us": 300000
+    },
+    "events": {
+      "delivery": {
+        "first_us": 29,
+        "max_us": 128,
+        "p50_us": 31,
+        "p99_us": 71,
+        "samples": 200
+      },
+      "peak_kib": 9680
+    },
+    "peak_daemon_kib": 51348,
+    "protocol": 10,
+    "regressions": [],
+    "schema": "5",
+    "store": {
+      "load": {
+        "first_us": 35068,
+        "max_us": 35887,
+        "p50_us": 35068,
+        "p99_us": 35887,
+        "samples": 5
+      },
+      "runs": 1000
+    },
+    "transcript": {
+      "appends": {
+        "delivery": {
+          "first_us": 138381,
+          "max_us": 138381,
+          "p50_us": 24161,
+          "p99_us": 138381,
+          "samples": 16
+        },
+        "growth_kib": 108,
+        "rss_kib_per_turn": [
+          34520,
+          51216,
+          51236,
+          51240,
+          51328,
+          51328,
+          51332,
+          51332,
+          51336,
+          51336,
+          51340,
+          51340,
+          51344,
+          51344,
+          51348,
+          51348
+        ]
+      },
+      "first_page_us": 4717,
+      "growth_kib": 64,
+      "loaded_kib": 25456,
+      "messages": 10000,
+      "peak_kib": 51348,
+      "read_peak_kib": 28024,
+      "ready_us": 26023,
+      "restart": {
+        "messages": 10032,
+        "provider_messages": 10033,
+        "ready_us": 21520,
+        "rss_kib": 25760,
+        "snapshot_bytes": 4875802
+      },
+      "rss_kib_per_10_reads": [
+        26232,
+        26248,
+        26252,
+        26252,
+        26272,
+        26276,
+        26276,
+        26280,
+        26284,
+        26288
+      ],
+      "snapshot_bytes": 4865862,
+      "tail_200": {
+        "first_us": 3414,
+        "max_us": 10971,
+        "p50_us": 3543,
+        "p99_us": 9765,
+        "samples": 100
+      },
+      "warm_kib": 26224
+    },
+    "commit": "bed5247ce3a646a9df274b0c1a4665f115d10afe",
+    "dirty_sources": false,
+    "utc": "2026-12-14T12:40:20Z",
+    "profile": "release",
+    "environment": {
+      "os": "Debian GNU/Linux 13 (trixie)",
+      "kernel": "Linux 6.18.64 x86_64",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "logical_processors": 5,
+      "host_memory_kib": 34905980,
+      "cgroup_cpu_max": "400000 100000",
+      "cgroup_memory_max_bytes": "34359738368",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+    }
+  },
+  {
+    "agents": {
+      "all_replies_us": 37110,
+      "concurrency": 8,
+      "peak_kib": 12332
+    },
+    "baseline": {
+      "doctor": {
+        "first_us": 2780,
+        "max_us": 2870,
+        "p50_us": 2070,
+        "p99_us": 2870,
+        "samples": 25
+      },
+      "health": {
+        "first_us": 74,
+        "max_us": 1228,
+        "p50_us": 88,
+        "p99_us": 303,
+        "samples": 500
+      },
+      "health_throttled_periods": 0,
+      "idle_kib": 8540,
+      "peak_kib": 8540
+    },
+    "binary_bytes": {
+      "yylva": 7712336,
+      "yylva-d": 14065000
+    },
+    "ceilings": {
+      "/agents/all_replies_us": 3000000,
+      "/baseline/doctor/first_us": 150000,
+      "/baseline/doctor/p50_us": 30000,
+      "/baseline/health/p50_us": 2000,
+      "/baseline/health/p99_us": 50000,
+      "/baseline/idle_kib": 32768,
+      "/events/delivery/p50_us": 1000,
+      "/events/delivery/p99_us": 15000,
+      "/peak_daemon_kib": 131072,
+      "/store/load/p50_us": 500000,
+      "/transcript/appends/delivery/p50_us": 3000000,
+      "/transcript/appends/growth_kib": 98304,
+      "/transcript/growth_kib": 24576,
+      "/transcript/ready_us": 1000000,
+      "/transcript/tail_200/p50_us": 60000,
+      "/transcript/tail_200/p99_us": 300000
+    },
+    "events": {
+      "delivery": {
+        "first_us": 47,
+        "max_us": 135,
+        "p50_us": 37,
+        "p99_us": 98,
+        "samples": 200
+      },
+      "peak_kib": 9928
+    },
+    "peak_daemon_kib": 51200,
+    "protocol": 10,
+    "regressions": [],
+    "schema": "5",
+    "store": {
+      "load": {
+        "first_us": 34175,
+        "max_us": 34175,
+        "p50_us": 33909,
+        "p99_us": 34175,
+        "samples": 5
+      },
+      "runs": 1000
+    },
+    "transcript": {
+      "appends": {
+        "delivery": {
+          "first_us": 137886,
+          "max_us": 137886,
+          "p50_us": 23614,
+          "p99_us": 137886,
+          "samples": 16
+        },
+        "growth_kib": 96,
+        "rss_kib_per_turn": [
+          33104,
+          50992,
+          51096,
+          51104,
+          51188,
+          51188,
+          51188,
+          51188,
+          51192,
+          51192,
+          51196,
+          51196,
+          51196,
+          51196,
+          51200,
+          51200
+        ]
+      },
+      "first_page_us": 10374,
+      "growth_kib": 64,
+      "loaded_kib": 25376,
+      "messages": 10000,
+      "peak_kib": 51200,
+      "read_peak_kib": 27896,
+      "ready_us": 29795,
+      "restart": {
+        "messages": 10032,
+        "provider_messages": 10033,
+        "ready_us": 64855,
+        "rss_kib": 25848,
+        "snapshot_bytes": 4875802
+      },
+      "rss_kib_per_10_reads": [
+        26228,
+        26244,
+        26248,
+        26248,
+        26268,
+        26272,
+        26272,
+        26276,
+        26280,
+        26284
+      ],
+      "snapshot_bytes": 4865862,
+      "tail_200": {
+        "first_us": 8751,
+        "max_us": 8927,
+        "p50_us": 3605,
+        "p99_us": 8751,
+        "samples": 100
+      },
+      "warm_kib": 26220
+    },
+    "commit": "bed5247ce3a646a9df274b0c1a4665f115d10afe",
+    "dirty_sources": false,
+    "utc": "2026-12-14T12:40:22Z",
+    "profile": "release",
+    "environment": {
+      "os": "Debian GNU/Linux 13 (trixie)",
+      "kernel": "Linux 6.18.64 x86_64",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "logical_processors": 5,
+      "host_memory_kib": 34905980,
+      "cgroup_cpu_max": "400000 100000",
+      "cgroup_memory_max_bytes": "34359738368",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+    }
+  }
+]

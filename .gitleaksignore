@@ -1,0 +1,3 @@
+# Test-only, low-entropy canary used by the diagnostics redaction test.
+# It was changed to a generated value, but remains in this branch's history.
+617da54e7f352d2acfc2af07ae04ad81722fb899:crates/yylva-diagnostics/src/lib.rs:generic-api-key:322

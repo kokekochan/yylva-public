@@ -1,0 +1,6 @@
+#!/bin/sh
+# Refresh the chosen icon and rim colors. Unconfigured profiles stay mint.
+if command -v yylva >/dev/null 2>&1; then
+  exec yylva icons "$@"
+fi
+exit 0

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Stage the same allowlisted sources for the installer and offscreen Qt tests.
+set -euo pipefail
+umask 077
+[[ $# == 1 ]] || { echo "usage: $0 NEW_QML_DIRECTORY" >&2; exit 2; }
+mkdir -- "$1"
+dest=$(cd -- "$1" && pwd -P)
+cd "$(dirname "$0")/.."
+
+copy_module() {
+  local source=$1 destination=$2 file
+  (
+    cd "$source"
+    git ls-files -z -- '*.qml' '*.js' 'qmldir' '*.json' '*.md' '*.svg' '*.png' '*.bash' ':!secret.json' |
+    while IFS= read -r -d '' file; do
+      [[ -f $file && ! -L $file ]] || { echo "Expected a regular file: $source/$file" >&2; exit 1; }
+      mkdir -p "$destination/$(dirname "$file")"
+      cp -- "$file" "$destination/$file"
+    done
+  )
+}
+
+# Source checkouts use relative links. The standalone shell can only load
+# files inside its own plugin. Keep each staged tree self-contained.
+copy_module apps/desktop "$dest/yylva"
+copy_module apps/agents "$dest/yylva.agents"
+copy_module apps/shared "$dest/yylva/shared"
+cp -R "$dest/yylva/shared" "$dest/yylva.agents/shared"
+cp -R "$dest/yylva.agents" "$dest/yylva/agents"
