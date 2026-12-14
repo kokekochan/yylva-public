@@ -4,35 +4,35 @@
 
 <sub>Caspar David Friedrich, <i>Two Men Contemplating the Moon</i>, c. 1825–30 · <a href="https://www.metmuseum.org/art/collection/search/438417">The Met, public domain</a></sub>
 
-I wanted to leave a job running, go make coffee, and come back without reconstructing the last hour from a chat log. Where did the work stop? What's actually changed? What do you need me to decide?
+I built yylva_ because reading an entire chat to find out what changed is a stupid way to review code.
 
-That's yylva_. I can open a run in the terminal or on the desktop, read the diff, and decide when it goes into my checkout. Approving a change and applying it are two separate moves.
+Open the run in the terminal or on the desktop. See where it stopped, what files changed, and what still needs a decision. Approving a diff leaves the checkout alone. Apply is a separate command.
 
-[Try it offline](#quickstart) · [Look at the app](#a-closer-look) · [Read the development notes](#development)
+[Offline demo](#quickstart) · [Screenshots](#screenshots) · [Development](#development)
 
 ## Quickstart
 
-Try one round before wiring up anything real. On Linux, you'll need rustup, a C compiler, Git, Bash, jq and util-linux. Open a UTF-8 terminal at the root of a checkout you trust:
+On Linux, install rustup, a C compiler, Git, Bash, jq and util-linux. Run this from the root of a trusted checkout in a UTF-8 terminal:
 
 ```sh
 cargo build --workspace --bins --locked
 tools/try-yylva
 ```
 
-Open **Update proof.txt** with **Enter**. Read the plan, press **a**, then **Enter**. The [walkthrough](docs/first-ten-minutes.md) takes you through review, apply and undo. It's a scripted worker in a throwaway project with its own daemon. Close the dashboard and the project goes away. No sign-in, API key or service to set up first.
+Open **Update proof.txt** with **Enter**. Read the plan, press **a**, then **Enter**. The [walkthrough](docs/first-ten-minutes.md) shows how to review, apply and undo. The demo runs a scripted worker in a temporary project with its own daemon. Closing the dashboard removes the demo project. No account or API key needed.
 
-## A closer look
+## Screenshots
 
 ![yylva_ desktop inbox: a waiting review, active runs, and a summary of Git changes](docs/media/inbox.png)
 
-**The inbox.** Put the things that need a decision at the top. I want to know what needs me before I open the run.
+**Inbox.** Runs that need a decision go at the top.
 
 ![yylva_ desktop review: changed files, numbered diff lines, and review controls](docs/media/review.png)
 
-**The diff.** I want to see the lines, not just read a summary of them. Applying a change checks the reviewed tree and the workspace; undo checks what was actually applied.
+**Review.** Read the changed lines. Apply checks the reviewed tree against the checkout; undo checks what was actually applied.
 
 <details>
-<summary>The terminal, too</summary>
+<summary>Terminal</summary>
 
 <p>
   <img src="docs/media/terminal.png" width="840" alt="The native yylva_ terminal in Foot, with the Algiz prompt and a generated clipboard attachment">
@@ -42,19 +42,19 @@ Start a read-only plan, attach an image, or open the run dashboard without leavi
 
 </details>
 
-<sub><img src="docs/media/algiz.svg" width="22" height="22" alt="yylva_ Algiz mark"> The screens are real Qt and Rust clients running on test data. <a href="docs/media/README.md">How they were captured</a>.</sub>
+<sub><img src="docs/media/algiz.svg" width="22" height="22" alt="yylva_ Algiz mark"> The Qt desktop and Rust terminal are shown with test data. <a href="docs/media/README.md">How they were captured</a>.</sub>
 
 [Chat setup](docs/chat-profiles.md) · [Usage advice](docs/usage-advisor.md) · [Desktop keys](apps/desktop/README.md) · [Terminal keys](docs/terminal.md)
 
-## Connect a client
+## Clients and backends
 
-Keep the daemon, CLI, terminal and desktop on the same revision. They share the record of runs and approvals through one Rust daemon. This source preview uses [protocol 10](docs/protocol-v10.md); that's where the typed OpenCode operations, stable write IDs and device bindings are documented.
+The CLI, terminal and desktop share run and approval state through a Rust daemon. Build them from the same revision. [Protocol 10](docs/protocol-v10.md) documents typed OpenCode operations, stable write IDs and device bindings.
 
-OpenCode, [Codex goals](docs/codex-goals.md) and an optional native runtime are supported by the daemon. What runs and what it costs depends on the backend you set up. Live provider sessions, paired devices and Hyprland integration still need their own checks. The [live verification guide](tools/verify-live/README.md) is separate from the offline walkthrough. The [threat model](docs/security/threat-model.md) says what approval and recovery actually cover.
+OpenCode, [Codex goals](docs/codex-goals.md) and an optional native runtime are supported by the daemon. Capabilities and costs depend on the backend. The offline demo doesn't verify live provider sessions, paired devices or Hyprland. See the [live verification guide](tools/verify-live/README.md) for those checks and the [threat model](docs/security/threat-model.md) for the limits of approval and recovery.
 
 ## Rozenregen and Ratchet
 
-Only set this up if you want to look at Ratchet runs from yylva_. The bridge is read-only. yylva_ runs without it, and requests and approvals stay in Rozenregen. Use matching v10 binaries for the client and daemon.
+The optional bridge lets yylva_ read Ratchet runs. Requests and approvals stay in Rozenregen. Use matching v10 binaries for the client and daemon.
 
 For a disposable instance, enable Rozenregen’s scoped listener (`RATCHET_REMOTE_PORT`). Use a dedicated, expiring reader token with exactly `status_summary`, `list_runs`, `get_run`, `events` and `pending_decisions`. Keep the token in a private regular file (mode 0600, no symlink). Don't reuse the local service key. Set these on the **daemon** before starting it, with your actual listener and file location:
 
@@ -78,7 +78,7 @@ Pick a run ID from the list. The watch command gives you JSONL event pages; save
 
 In terminal chat, use **F7** or `/ratchet`. From the dashboard, press **6**. **↑/↓** selects, **Enter** opens details, **d** shows pending decisions, **r** refreshes, and **Esc** goes back. The project count Ratchet returns is a count of conversations.
 
-### Verify both products locally
+### Test the bridge locally
 
 For the paired check, use a trusted sibling checkout of Rozenregen (tested at `166b390`), Node 22.13+, jq and Linux util-linux `script`. From the yylva_ checkout:
 
@@ -94,7 +94,7 @@ This runs the allocator tests, Rust verification and development smoke test. It 
 
 Run `cargo xtask verify` for the workspace and isolated integration tests. For Qt, coverage and the rest of the checks, use the [development guide](docs/development.md). If you're sending changes, read [Contributing](CONTRIBUTING.md) first.
 
-| If you're looking for… | Start here |
+| Topic | Documentation |
 | --- | --- |
 | Who owns state and credentials | [Architecture](ARCHITECTURE.md) and [decisions](DECISIONS.md) |
 | What survives a crash | [Failure matrix](FAILURE-MATRIX.md) and [repeatable tests](TESTING.md) |
