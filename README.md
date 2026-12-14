@@ -1,98 +1,69 @@
-<p align="center">
-  <img src="docs/media/algiz.svg" width="72" height="72" alt="Yylva Algiz logo">
-</p>
+# yylva_
 
-<h1 align="center">yylva_</h1>
+<img src="docs/media/friedrich-moon.webp" width="640" alt="Two figures beneath an old oak looking up at a crescent moon.">
 
-<p align="center"><strong>A Linux workbench for coding agents and the people who review their work.</strong></p>
+<sub>Caspar David Friedrich, <i>Two Men Contemplating the Moon</i>, c. 1825–30 · <a href="https://www.metmuseum.org/art/collection/search/438417">The Met, public domain</a></sub>
 
-<p align="center">
-  <a href="#quickstart">Quickstart</a> ·
-  <a href="#a-closer-look">Screenshots</a> ·
-  <a href="docs/development.md">Development</a> ·
-  <a href="docs/security/threat-model.md">Threat model</a>
-</p>
+I wanted to leave a job running, go make coffee, and come back without reconstructing the last hour from a chat log. Where did the work stop? What's actually changed? What do you need me to decide?
 
-<p align="center">
-  <img src="docs/media/inbox.png" width="960" alt="Yylva Qt Inbox showing a waiting review, active runs, and a summary of Git changes">
-</p>
+That's yylva_. I can open a run in the terminal or on the desktop, read the diff, and decide when it goes into my checkout. Approving a change and applying it are two separate moves.
 
-The inbox puts decisions first. Open a run to see its plan and checks, inspect the exact Git diff, then decide when the change enters your checkout. The Qt desktop and terminal client use the same Rust daemon, so they share the run record and approval state.
-
-**Public source preview, protocol 10.** The offline walkthrough below needs no account or API key. Live provider sessions, paired devices, and Hyprland integration still need separate verification.
+[Try it offline](#quickstart) · [Look at the app](#a-closer-look) · [Read the development notes](#development)
 
 ## Quickstart
 
-Use a trusted checkout on Linux with rustup, a C compiler, Git, Bash, jq and util-linux.
-From the repository root, run these commands in a UTF-8 terminal.
+Try one round before wiring up anything real. On Linux, you'll need rustup, a C compiler, Git, Bash, jq and util-linux. Open a UTF-8 terminal at the root of a checkout you trust:
 
 ```sh
 cargo build --workspace --bins --locked
 tools/try-yylva
 ```
 
-Open **Update proof.txt** with **Enter**. Read the plan and press **a**,
-then **Enter**. The [guided walkthrough](docs/first-ten-minutes.md) shows
-how to review, apply and undo the result. A scripted worker uses a temporary
-project and a private daemon. Closing the dashboard discards the project.
-The demo needs no account, API key or running service.
+Open **Update proof.txt** with **Enter**. Read the plan, press **a**, then **Enter**. The [walkthrough](docs/first-ten-minutes.md) takes you through review, apply and undo. It's a scripted worker in a throwaway project with its own daemon. Close the dashboard and the project goes away. No sign-in, API key or service to set up first.
 
 ## A closer look
 
-- **Inbox:** Triage runs that need your attention and review what changed before opening a run.
-- **Review:** Approval and application are separate. Applying checks the reviewed tree and workspace; undo checks the applied state.
-- **Terminal:** Start a fresh read-only plan, attach an image, or open the run dashboard without leaving the keyboard.
+![yylva_ desktop inbox: a waiting review, active runs, and a summary of Git changes](docs/media/inbox.png)
+
+**The inbox.** Put the things that need a decision at the top. I want to know what needs me before I open the run.
+
+![yylva_ desktop review: changed files, numbered diff lines, and review controls](docs/media/review.png)
+
+**The diff.** I want to see the lines, not just read a summary of them. Applying a change checks the reviewed tree and the workspace; undo checks what was actually applied.
 
 <details>
-<summary>Qt review and the native terminal</summary>
+<summary>The terminal, too</summary>
 
 <p>
-  <img src="docs/media/review.png" width="960" alt="Yylva Qt Review showing numbered diff hunks, a changed-file tree, and controls for approval or requesting changes">
+  <img src="docs/media/terminal.png" width="840" alt="The native yylva_ terminal in Foot, with the Algiz prompt and a generated clipboard attachment">
 </p>
 
-<p>
-  <img src="docs/media/terminal.png" width="840" alt="Yylva native terminal prompt in Foot showing the mint Algiz, a forest illustration, and a generated clipboard attachment">
-</p>
+Start a read-only plan, attach an image, or open the run dashboard without leaving the keyboard.
 
 </details>
 
-The screenshots show the actual Qt and Rust clients with synthetic test data; see [capture provenance and reproduction](docs/media/README.md).
+<sub><img src="docs/media/algiz.svg" width="22" height="22" alt="yylva_ Algiz mark"> The screens are real Qt and Rust clients running on test data. <a href="docs/media/README.md">How they were captured</a>.</sub>
 
-[Chat setup](docs/chat-profiles.md) · [Usage advice](docs/usage-advisor.md) · [Desktop keyboard shortcuts](apps/desktop/README.md) · [Terminal guide](docs/terminal.md)
+[Chat setup](docs/chat-profiles.md) · [Usage advice](docs/usage-advisor.md) · [Desktop keys](apps/desktop/README.md) · [Terminal keys](docs/terminal.md)
 
 ## Connect a client
 
-Keep the daemon, CLI, TUI and desktop on the same revision. The
-[protocol 10 guide](docs/protocol-v10.md) covers typed OpenCode operations,
-stable write IDs and device bindings. The [threat model](docs/security/threat-model.md)
-explains the limits of approval, tool confinement and crash recovery.
+Keep the daemon, CLI, terminal and desktop on the same revision. They share the record of runs and approvals through one Rust daemon. This source preview uses [protocol 10](docs/protocol-v10.md); that's where the typed OpenCode operations, stable write IDs and device bindings are documented.
 
-The daemon supports OpenCode, [Codex goals](docs/codex-goals.md) and an
-optional native runtime. Availability and cost depend on the configured
-backend. The [live verification guide](tools/verify-live/README.md) separates opt-in
-live trials from offline checks.
+OpenCode, [Codex goals](docs/codex-goals.md) and an optional native runtime are supported by the daemon. What runs and what it costs depends on the backend you set up. Live provider sessions, paired devices and Hyprland integration still need their own checks. The [live verification guide](tools/verify-live/README.md) is separate from the offline walkthrough. The [threat model](docs/security/threat-model.md) says what approval and recovery actually cover.
 
 ## Rozenregen and Ratchet
 
-The optional bridge gives Yylva_ a read-only view of Ratchet. Without configuration,
-Yylva_ runs independently. Use matching v10 binaries for the client and daemon.
+Only set this up if you want to look at Ratchet runs from yylva_. The bridge is read-only. yylva_ runs without it, and requests and approvals stay in Rozenregen. Use matching v10 binaries for the client and daemon.
 
-For a disposable instance, enable Rozenregen’s scoped listener
-(`RATCHET_REMOTE_PORT`). Use a dedicated, expiring reader token with exactly
-`status_summary`, `list_runs`, `get_run`, `events` and `pending_decisions`.
-Store only the token in a private regular file (mode 0600, no symlink).
-Never use the local service key. Set these variables on the **daemon** before
-starting it, substituting your actual listener and file location.
+For a disposable instance, enable Rozenregen’s scoped listener (`RATCHET_REMOTE_PORT`). Use a dedicated, expiring reader token with exactly `status_summary`, `list_runs`, `get_run`, `events` and `pending_decisions`. Keep the token in a private regular file (mode 0600, no symlink). Don't reuse the local service key. Set these on the **daemon** before starting it, with your actual listener and file location:
 
 ```bash
 export YYLVA_RATCHET_URL=http://127.0.0.1:17840
 export YYLVA_RATCHET_TOKEN_FILE="$HOME/.config/yylva/ratchet.token"
 ```
 
-The URL must be an origin with no path, user info, query or fragment. HTTP is
-restricted to loopback IPs. Remote connections require HTTPS. The daemon
-rereads the file on each request so rotation does not require restarting.
-The `ratchet-read` capability indicates configured transport, not upstream health.
+Use a bare origin: no path, user info, query or fragment. HTTP is for loopback IPs only; remote connections need HTTPS. You can rotate the token without restarting because the daemon rereads the file on each request. Seeing `ratchet-read` tells you it's configured, not that the other end is healthy.
 
 ```bash
 yylva ratchet status
@@ -103,18 +74,13 @@ yylva ratchet watch "$RUN_ID" --after 11 --once --json
 yylva ratchet decisions
 ```
 
-Use a run ID from the list. Watch emits JSONL event pages. Resume from the
-last saved `last_event_id` for that run. Ctrl+C ends the viewer only. Run
-reports and event payloads may contain private content. In terminal chat,
-press **F7** or enter `/ratchet`. From the dashboard, press **6**. Use
-↑/↓ to select, Enter for details, **d** for pending decisions, **r** to
-refresh and Esc to return. Requests and approvals stay in Rozenregen.
-The project count returned by Ratchet represents conversations.
+Pick a run ID from the list. The watch command gives you JSONL event pages; save the last `last_event_id` if you want to pick up where you left off. **Ctrl+C** stops the viewer. Keep reports and event payloads private if they contain your work.
+
+In terminal chat, use **F7** or `/ratchet`. From the dashboard, press **6**. **↑/↓** selects, **Enter** opens details, **d** shows pending decisions, **r** refreshes, and **Esc** goes back. The project count Ratchet returns is a count of conversations.
 
 ### Verify both products locally
 
-Use a trusted sibling checkout of Rozenregen (tested at `166b390`), Node
-22.13+, jq and Linux util-linux `script`. From the Yylva_ checkout run
+For the paired check, use a trusted sibling checkout of Rozenregen (tested at `166b390`), Node 22.13+, jq and Linux util-linux `script`. From the yylva_ checkout:
 
 ```bash
 export ROZENREGEN_DIR="$(realpath ../Rozenregen)"
@@ -122,28 +88,20 @@ export ROZENREGEN_DIR="$(realpath ../Rozenregen)"
 cargo xtask verify-pair
 ```
 
-This runs the allocator tests, Rust verification, the cumulative development
-smoke test and a real isolated Ratchet gateway with a simulated executor.
-The CLI and TUI must display the same running task and pending decision.
-The test owns its temporary token, database and listener. The standard
-`cargo xtask verify` remains independent of the sibling checkout.
+This runs the allocator tests, Rust verification and development smoke test. It starts an isolated Ratchet gateway with a simulated executor; the CLI and TUI should show the same running task and pending decision. Its token, database and listener are temporary. Regular `cargo xtask verify` doesn't need a sibling checkout.
 
 ## Development
 
-Run `cargo xtask verify` for the workspace and isolated integration tests.
-Use [the development guide](docs/development.md) to set up Qt, coverage
-and the full checklist. See [Contributing](CONTRIBUTING.md) before changing code.
+Run `cargo xtask verify` for the workspace and isolated integration tests. For Qt, coverage and the rest of the checks, use the [development guide](docs/development.md). If you're sending changes, read [Contributing](CONTRIBUTING.md) first.
 
-| Question | Evidence |
+| If you're looking for… | Start here |
 | --- | --- |
-| Who owns state and credentials? | [Architecture](ARCHITECTURE.md) and [decisions](DECISIONS.md) |
-| What happens after a crash? | [Failure matrix](FAILURE-MATRIX.md) and [repeatable tests](TESTING.md) |
-| How does a long conversation behave? | [Linux release measurements](PERFORMANCE.md) |
-| What goes into the Linux package? | [Reproducible build and software bill of materials](tools/release/README.md) |
-| What remains open? | [Roadmap](ROADMAP.md) |
+| Who owns state and credentials | [Architecture](ARCHITECTURE.md) and [decisions](DECISIONS.md) |
+| What survives a crash | [Failure matrix](FAILURE-MATRIX.md) and [repeatable tests](TESTING.md) |
+| How long conversations behave | [Linux release measurements](PERFORMANCE.md) |
+| What's in the Linux package | [Reproducible build and software bill of materials](tools/release/README.md) |
+| What's still open | [Roadmap](ROADMAP.md) |
 
 ## License and security
 
-Original Yylva_ code uses [Apache 2.0](LICENSE). Third-party components
-retain their [own licenses](THIRD_PARTY_NOTICES.md). Report vulnerabilities
-[privately](SECURITY.md).
+The original code is [Apache 2.0](LICENSE). Third-party work keeps its [own licenses](THIRD_PARTY_NOTICES.md). If you find a vulnerability, [please report it privately](SECURITY.md).
